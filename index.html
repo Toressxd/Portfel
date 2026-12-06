@@ -464,8 +464,8 @@ html.kosmos :is(.nx-prog > i, .progress > div) { box-shadow: 0 0 12px rgba(255, 
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=2026-12-06-3"></script>
-<script src="backend.js?v=2026-12-06-3"></script>
+<script src="config.js?v=2026-12-06-4"></script>
+<script src="backend.js?v=2026-12-06-4"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>
 (() => {
@@ -1540,16 +1540,21 @@ html.kosmos :is(.nx-prog > i, .progress > div) { box-shadow: 0 0 12px rgba(255, 
     const ikeW = Math.max(+(lim.ike_wplacone || 0), fromTx("IKE")), ikzeW = Math.max(+(lim.ikze_wplacone || 0), fromTx("IKZE"));
     const days = Math.max(0, Math.ceil((new Date(rok + "-12-31T23:59:59") - new Date()) / 86400000));
     const obl = bondList(), avg = avgMonthlyExpenses();
-    const goalsRaw = (ce.oszczednosci || []).map(g => ({ nazwa: g.nazwa || "", kwota: g.kwota ?? "", zebrane: g.zebrane ?? "", termin: g.termin || "" }));
-    const goals = goalsRaw.filter(g => g.nazwa).map(g => { const zB = S.budzet.filter(x => x.typ === "odlozone" && x.kategoria === goalCat(g)).reduce((s, x) => s + (+x.kwota || 0), 0); return { ...g, kwota: +g.kwota || 0, zBudzetu: zB, razem: (+g.zebrane || 0) + zB }; });
+    const goalsRaw = (ce.oszczednosci || []).map(g => ({ nazwa: g.nazwa || "", kwota: g.kwota ?? "", zebrane: g.zebrane ?? "", termin: g.termin || "", zrodlo: g.zrodlo || "" }));
+    const SRC = { "": ["budżet i ręcznie", 0], etf: ["wartość Twoich ETF-ów", 0.06], obligacje: ["obligacje z odsetkami", 0.045] };
+    const srcVal = { etf: calc().total, obligacje: bondsValue() };
+    const goals = goalsRaw.filter(g => g.nazwa).map(g => { const zB = S.budzet.filter(x => x.typ === "odlozone" && x.kategoria === goalCat(g)).reduce((s, x) => s + (+x.kwota || 0), 0), zS = srcVal[g.zrodlo] || 0; return { ...g, kwota: +g.kwota || 0, zBudzetu: zB, zZrodla: zS, razem: (+g.zebrane || 0) + zB + zS }; });
+    // monthly amount that reaches the goal by the deadline, with the money already there growing at the source's assumed rate
+    const need = (g, mies) => { const r = (SRC[g.zrodlo] || SRC[""])[1] / 12, left = g.kwota - g.razem * Math.pow(1 + r, mies); return left <= 0 ? 0 : r ? left * r / (Math.pow(1 + r, mies) - 1) : left / mies; };
     el.innerHTML = `<div style="display:grid;gap:18px">
       <div class="card"><header><h2>Cele oszczędnościowe</h2><span class="note">${goals.length ? goals.length + " " + (goals.length === 1 ? "cel" : goals.length < 5 ? "cele" : "celów") : "wakacje, auto, wkład…"}</span></header>
         ${goals.length ? `<div class="roles">${goals.map(g => { const left = Math.max(0, g.kwota - g.razem), mies = g.termin ? Math.max(1, Math.round((new Date(g.termin + "-01T12:00:00") - new Date()) / 2629800000)) : 0;
           return `<div class="role"><div class="row"><span><strong>${esc(g.nazwa)}</strong>${g.termin ? ` <span class="note">termin: ${esc(monthName(g.termin))}</span>` : ""}</span><span class="mono">${zl(g.razem)} / ${zl(g.kwota)}</span></div>${bar(g.razem, g.kwota || 1, null, g.razem >= g.kwota ? "" : "red")}
-          <p class="note">${g.razem >= g.kwota && g.kwota ? "Cel osiągnięty." : `Brakuje ${zl(left)}${mies ? `: ok. ${zl(left / mies)} miesięcznie przez ${mies} mies.` : ""}`}${g.zBudzetu ? ` · z budżetu ${zl(g.zBudzetu)}` : ""}</p></div>`; }).join("")}</div>
+          <p class="note">${g.razem >= g.kwota && g.kwota ? "Cel osiągnięty." : `Brakuje ${zl(left)}${mies ? `: ok. <strong>${zl(need(g, mies))}</strong> miesięcznie przez ${mies} mies.${SRC[g.zrodlo]?.[1] ? ` (przy ${nf(SRC[g.zrodlo][1] * 100, 1)}% rocznie, to założenie, nie prognoza)` : ""}` : ""}`}</p>
+          <p class="note">Liczy się z: ${esc((SRC[g.zrodlo] || SRC[""])[0])}${g.zZrodla ? ` ${zl(g.zZrodla)}` : ""}${g.zBudzetu ? ` · z budżetu ${zl(g.zBudzetu)}` : ""}${+g.zebrane ? ` · wpisane ${zl(+g.zebrane)}` : ""}</p></div>`; }).join("")}</div>
           <p class="note">Odkładając w budżecie, wybierz kategorię „Cel: nazwa”, a kwota doliczy się tutaj sama.</p>` : '<p class="note">Dodaj cel poniżej. Wpłaty z budżetu w kategorii „Cel: nazwa” będą go same zapełniać.</p>'}
         <details class="more"><summary>Edytuj cele</summary>
-          <div style="display:grid;gap:14px">${goalsRaw.map((g, i) => `<div class="fgrid"><div class="field"><label for="g-n-${i}">Nazwa</label><input id="g-n-${i}" value="${esc(g.nazwa)}" placeholder="np. Wakacje"></div><div class="field"><label for="g-k-${i}">Kwota (zł)</label><input id="g-k-${i}" type="number" min="0" step="100" inputmode="numeric" value="${esc(g.kwota)}"></div><div class="field"><label for="g-z-${i}">Już mam (zł)</label><input id="g-z-${i}" type="number" min="0" step="10" inputmode="numeric" value="${esc(g.zebrane)}"></div><div class="field"><label for="g-t-${i}">Termin</label><input id="g-t-${i}" type="month" value="${esc(g.termin)}"></div><div><button class="link" type="button" data-grm="${i}">Usuń</button></div></div>`).join("")}
+          <div style="display:grid;gap:14px">${goalsRaw.map((g, i) => `<div class="fgrid"><div class="field"><label for="g-n-${i}">Nazwa</label><input id="g-n-${i}" value="${esc(g.nazwa)}" placeholder="np. Wakacje"></div><div class="field"><label for="g-k-${i}">Kwota (zł)</label><input id="g-k-${i}" type="number" min="0" step="100" inputmode="numeric" value="${esc(g.kwota)}"></div><div class="field"><label for="g-z-${i}">Już mam (zł)</label><input id="g-z-${i}" type="number" min="0" step="10" inputmode="numeric" value="${esc(g.zebrane)}"></div><div class="field"><label for="g-t-${i}">Termin</label><input id="g-t-${i}" type="month" value="${esc(g.termin)}"></div><div class="field"><label for="g-s-${i}">Co go zapełnia</label><select id="g-s-${i}">${Object.entries(SRC).map(([v, [l]]) => `<option value="${v}"${g.zrodlo === v ? " selected" : ""}>${l}</option>`).join("")}</select></div><div><button class="link" type="button" data-grm="${i}">Usuń</button></div></div>`).join("")}
           <div class="actions"><button class="btn ghost" type="button" id="g-add">Dodaj cel</button></div></div></details>
       </div>
       ${taxCard()}
@@ -1583,12 +1588,12 @@ html.kosmos :is(.nx-prog > i, .progress > div) { box-shadow: 0 0 12px rgba(255, 
     </div>`;
     const collect = () => ({
       ...ce,
-      oszczednosci: goalsRaw.map((g, i) => ({ nazwa: $("#g-n-" + i).value.trim(), kwota: +$("#g-k-" + i).value || 0, zebrane: +$("#g-z-" + i).value || 0, termin: $("#g-t-" + i).value || "" })),
+      oszczednosci: goalsRaw.map((g, i) => ({ nazwa: $("#g-n-" + i).value.trim(), kwota: +$("#g-k-" + i).value || 0, zebrane: +$("#g-z-" + i).value || 0, termin: $("#g-t-" + i).value || "", zrodlo: $("#g-s-" + i).value || "" })),
       poduszka: { cel: +$("#p-cel").value || 0, zebrane: +$("#p-zeb").value || 0 },
       limity: { ...lim, ike: +($("#l-ikel")?.value ?? lim.ike) || 0, ikze: +($("#l-ikzel")?.value ?? lim.ikze) || 0, ike_wplacone: +$("#l-ike").value || 0, ikze_wplacone: +$("#l-ikze").value || 0 },
       obligacje: obl.map((o, i) => { const liczba = +$("#o-l-" + i).value || 0, zakup = $("#o-d-" + i).value || ""; return { seria: $("#o-s-" + i).value.trim().toUpperCase(), zakup, liczba, kwota: liczba * 100, opr1: +$("#o-r-" + i).value || 0, marza: +$("#o-m-" + i).value || 0, wykup: zakup ? addYears(zakup, 4) : "", uwaga: o.uwaga }; })
     });
-    $("#g-add").onclick = () => { S.cele = collect(); S.cele.oszczednosci.push({ nazwa: "", kwota: "", zebrane: "", termin: "" }); renderCele(); $("#g-add").closest("details").open = true; };
+    $("#g-add").onclick = () => { S.cele = collect(); S.cele.oszczednosci.push({ nazwa: "", kwota: "", zebrane: "", termin: "", zrodlo: "" }); renderCele(); $("#g-add").closest("details").open = true; };
     el.querySelectorAll("[data-grm]").forEach(b => b.addEventListener("click", () => { S.cele = collect(); S.cele.oszczednosci.splice(+b.dataset.grm, 1); renderCele(); $("#g-add").closest("details").open = true; }));
     const kalk = () => {
       const s = +$("#k-s").value || 0, m = +$("#k-m").value || 0, y = Math.max(1, +$("#k-y").value || 1), r = (+$("#k-r").value || 0) / 100, t = (+$("#k-t").value || 0) / 100;
