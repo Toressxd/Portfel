@@ -224,7 +224,7 @@ svg text { fill: var(--muted); font-family: var(--f-data); font-size: 11px; }
 /* privacy: amounts are blurred until you turn it off (handy in public) */
 html.priv :is(.big, .chip b, .item .a, td.n, .mono, .md, ul.checks li > div, .kpi .v, #wpl-out) { filter: blur(7px); user-select: none; }
 @media (prefers-reduced-motion: no-preference) { .bar .fill, .progress > div { transition: width .35s ease; } }
-.subnav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; position: sticky; top: 0; z-index: 5; background: var(--bg); margin: 0 -2px; }
+.subnav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 5px; position: sticky; top: 0; z-index: 5; background: var(--bg); margin: 0 -5px; border-radius: 999px; }
 .subnav::-webkit-scrollbar { display: none; }
 .subnav button { flex: none; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 8px 14px; font: 600 0.86rem var(--f-body); cursor: pointer; white-space: nowrap; }
 .subnav button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
@@ -425,8 +425,46 @@ html.kosmos .nx-chart path:last-child { filter: drop-shadow(0 0 5px rgba(255, 25
 html.kosmos :is(.fab, .sideadd, .btn:not(.ghost)) { box-shadow: 0 0 22px rgba(255, 59, 63, .45); }
 html.kosmos nav.tabbar button[aria-selected="true"] svg { filter: drop-shadow(0 0 6px rgba(255, 59, 63, .75)); }
 html.kosmos :is(.nx-prog > i, .progress > div) { box-shadow: 0 0 12px rgba(255, 59, 63, .55); }
-@media (prefers-reduced-motion: reduce) { html.kosmos body::after { animation: none; } html.kosmos::after { display: none; } }
+html.kosmos .subnav { background: rgba(7, 6, 11, .55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+html.kosmos .subnav button:not([aria-selected="true"]) { background: rgba(19, 17, 24, .6); border-color: rgba(255, 255, 255, .09); }
+.sky { display: none; }
+html.kosmos .sky { display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.sky i { position: absolute; width: 120px; height: 1.5px; border-radius: 2px; opacity: 0; background: linear-gradient(90deg, rgba(255, 255, 255, .95), rgba(160, 180, 255, .35) 40%, transparent); }
+.sky .m1 { top: 30%; left: 92%; animation: nku-meteor 11s linear infinite 7s; }
+.sky .m2 { top: 58%; left: 70%; width: 90px; animation: nku-meteor 17s linear infinite 12s; }
+.sky .m3 { top: 6%; left: 45%; width: 70px; animation: nku-meteor 23s linear infinite 18s; }
+.sky .ship { position: absolute; left: 0; top: 0; width: 18px; opacity: 0; animation: nku-cruise 46s linear infinite 9s; filter: drop-shadow(0 0 6px rgba(255, 179, 71, .55)); }
+.sky .ship svg, .intro-ship svg { display: block; width: 100%; height: auto; }
+.flame { transform-box: fill-box; transform-origin: 50% 0; animation: nku-flame .14s ease-in-out infinite alternate; }
+@keyframes nku-flame { from { transform: scaleY(.75); opacity: .8; } to { transform: scaleY(1.15); opacity: 1; } }
+@keyframes nku-cruise { 0% { opacity: 0; transform: translate(-40px, 92vh) rotate(55deg); } 2% { opacity: .75; } 20% { opacity: .75; transform: translate(105vw, 18vh) rotate(55deg); } 21%, 100% { opacity: 0; transform: translate(105vw, 18vh) rotate(55deg); } }
+/* intro: the logo ring draws itself while a rocket circles it and flies off */
+#intro { position: fixed; inset: 0; z-index: 9999; display: grid; place-content: center; justify-items: center; gap: 16px; background: #050409 radial-gradient(600px 400px at 50% 45%, rgba(255, 59, 63, .16), transparent 70%); animation: in-out .5s ease 2.15s forwards; cursor: pointer; }
+#intro::before { content: ""; position: absolute; inset: 0; background: radial-gradient(1.2px 1.2px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 32% 72%, #fff 50%, transparent 51%), radial-gradient(1.4px 1.4px at 58% 34%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 78% 82%, #cfd8ff 50%, transparent 51%); background-size: 150px 150px, 210px 210px, 290px 290px, 180px 180px; opacity: .8; }
+.intro-stage { position: relative; width: 190px; height: 190px; display: grid; place-items: center; }
+.intro-logo { width: 96px; height: 96px; animation: in-pop .7s cubic-bezier(.2, 1.5, .4, 1) both; filter: drop-shadow(0 0 26px rgba(255, 59, 63, .6)); }
+.intro-logo .a1 { stroke-dasharray: 0 107; animation: in-a1 .8s ease-out .3s forwards; }
+.intro-logo .a2 { stroke-dasharray: 0 107; animation: in-a2 .6s ease-out .75s forwards; }
+.intro-orbit { position: absolute; inset: 0; border-radius: 50%; border: 1px dashed rgba(255, 255, 255, .14); animation: in-spin 1.45s cubic-bezier(.45, 0, .3, 1) .35s both; }
+.intro-ship { position: absolute; left: 50%; top: -12px; width: 22px; margin-left: -11px; transform: rotate(90deg); animation: in-launch .5s cubic-bezier(.5, 0, 1, .5) 1.8s forwards; filter: drop-shadow(0 0 8px rgba(255, 179, 71, .7)); }
+.intro-name { font: 800 1.5rem var(--f-body); letter-spacing: .3em; color: #f4f2f1; margin-right: -.3em; animation: in-up .6s ease .55s both; position: relative; }
+@keyframes in-pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes in-a1 { to { stroke-dasharray: 61 46; } }
+@keyframes in-a2 { to { stroke-dasharray: 38.8 68.2; } }
+@keyframes in-spin { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
+@keyframes in-launch { to { transform: rotate(90deg) translateY(-110vh); } }
+@keyframes in-up { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes in-out { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { html.kosmos body::after { animation: none; } html.kosmos::after, html.kosmos .sky, #intro { display: none; } }
 </style>
+
+<div id="intro" aria-hidden="true"><div class="intro-stage"><div class="intro-orbit"><div class="intro-ship"><svg viewBox="0 0 24 48"><path class="flame" d="M8.6 30h6.8c0 6-1.8 11-3.4 15-1.6-4-3.4-9-3.4-15z" fill="#ffb347"/><path d="M7.3 21 2 30.5V35l5.4-3.2zM16.7 21l5.3 9.5V35l-5.4-3.2z" fill="#d4151f"/><path d="M12 2c5.2 6 6.2 15 5 28H7C5.8 17 6.8 8 12 2z" fill="#f4f2f1"/><circle cx="12" cy="15" r="3.1" fill="#d4151f" stroke="#0b0b0b" stroke-width="1.2"/></svg></div></div>
+  <svg class="intro-logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#d4151f"/><g transform="rotate(-90 32 32)" fill="none" stroke-width="9"><circle class="a1" cx="32" cy="32" r="17" stroke="#ffffff" stroke-dashoffset="-2"/><circle class="a2" cx="32" cy="32" r="17" stroke="#111111" stroke-dashoffset="-66"/></g></svg></div>
+  <div class="intro-name">NKU</div></div>
+<script>(() => { const el = document.getElementById("intro"); let seen = false; try { seen = sessionStorage.getItem("nku-intro") === "1"; sessionStorage.setItem("nku-intro", "1"); } catch (e) {}
+  const done = () => el && el.remove(); if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
+  el.addEventListener("click", done); setTimeout(done, 2700); })();</script>
+<div class="sky" aria-hidden="true"><i class="m1"></i><i class="m2"></i><i class="m3"></i><span class="ship"><svg viewBox="0 0 24 48"><path class="flame" d="M8.6 30h6.8c0 6-1.8 11-3.4 15-1.6-4-3.4-9-3.4-15z" fill="#ffb347"/><path d="M7.3 21 2 30.5V35l5.4-3.2zM16.7 21l5.3 9.5V35l-5.4-3.2z" fill="#d4151f"/><path d="M12 2c5.2 6 6.2 15 5 28H7C5.8 17 6.8 8 12 2z" fill="#f4f2f1"/><circle cx="12" cy="15" r="3.1" fill="#d4151f" stroke="#0b0b0b" stroke-width="1.2"/></svg></span></div>
 
 <div class="wrap">
   <header class="top">
@@ -464,8 +502,8 @@ html.kosmos :is(.nx-prog > i, .progress > div) { box-shadow: 0 0 12px rgba(255, 
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=2026-12-06-6"></script>
-<script src="backend.js?v=2026-12-06-6"></script>
+<script src="config.js?v=2026-12-06-7"></script>
+<script src="backend.js?v=2026-12-06-7"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>
 (() => {
