@@ -464,8 +464,8 @@ html.kosmos :is(.nx-prog > i, .progress > div) { box-shadow: 0 0 12px rgba(255, 
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=2026-12-06-5"></script>
-<script src="backend.js?v=2026-12-06-5"></script>
+<script src="config.js?v=2026-12-06-6"></script>
+<script src="backend.js?v=2026-12-06-6"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>
 (() => {
@@ -567,6 +567,7 @@ html.kosmos :is(.nx-prog > i, .progress > div) { box-shadow: 0 0 12px rgba(255, 
   /* ---------- portfolio calculations ---------- */
   function fundIndex() {
     const role = {}, name = {};
+    try { for (const k of KATALOG) name[k.isin] = k.nazwa; } catch (e) {} // the catalogue is defined further down
     if (!S.plan) return { role, name };
     for (const [r, d] of Object.entries(S.plan.role)) for (const [isin, n] of Object.entries(d.fundusze)) { role[isin] = r; name[isin] = n; }
     return { role, name };
@@ -1154,8 +1155,9 @@ html.kosmos :is(.nx-prog > i, .progress > div) { box-shadow: 0 0 12px rgba(255, 
     const RING = ["var(--red)", "#ff8f4d", "var(--warn)", "var(--up)", "#4fc3d9", "#8f97ff", "#d17bd8", "var(--muted)"];
     function skladCard(pf, W) {
       const name = fundIndex().name;
+      const skip = new Set(S.plan?.nie_dokupujemy || []);
       const items = comp === "fundusze"
-        ? [...pf.list].sort((a, b) => b.v - a.v).map((p, i) => [name[p.isin] || p.isin, p.v, RING[i % RING.length], (p.konta.IKE ? "IKE" : p.konta.IKZE ? "IKZE" : "zwykłe konto")])
+        ? pf.list.filter(p => Object.keys(p.konta).some(k => k !== "IKE" && k !== "IKZE")).sort((a, b) => b.v - a.v).map((p, i) => [(name[p.isin] || p.isin).replace(/ \((stara pozycja|IKE)[^)]*\)/, ""), p.v, RING[i % RING.length], skip.has(p.isin) ? "poza planem, do sprzedaży" : S.plan?.role?.[p.rola]?.cel != null ? `w planie: cel ${nf(+S.plan.role[p.rola].cel, 0)}%` : "zwykłe konto"])
         : [["ETF-y", W.etf - pf.ike, RING[0], "zwykłe konto"], ["ETF-y na IKE", pf.ike, RING[2], "bez podatku Belki"], ["Obligacje", W.obl, RING[3], "z odsetkami"], ["Poduszka", W.pod, "var(--muted)", "gotówka"]].filter(x => x[1] > 0.5);
       const total = items.reduce((s, x) => s + x[1], 0) || 1, sel = items[pick] ? pick : null;
       const R = 40, C = 2 * Math.PI * R, gap = items.length > 1 ? 1.2 : 0;
