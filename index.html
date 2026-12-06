@@ -377,6 +377,50 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
 * { -webkit-tap-highlight-color: transparent; }
 :is(button, summary, label, .go, nav, [role=tab], [data-go]) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 :focus:not(:focus-visible) { outline: none; }
+
+/* last month's leftover on Start */
+.nx-carry { display: grid; gap: 10px; padding: 14px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--up) 45%, var(--line)); background: color-mix(in srgb, var(--up) 9%, transparent); }
+.nx-carry-v { font-size: 1.5rem; font-weight: 800; }
+.nx-carry-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.nx-carried { margin: 0; font-size: 0.88rem; color: var(--muted); }
+
+/* cosmic mode (dark theme only): the same colors over a quiet night sky */
+html.kosmos body { background: #050409 radial-gradient(1100px 620px at 88% -12%, rgba(255, 59, 63, .17), transparent 62%) fixed; }
+html.kosmos body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(900px 700px at -12% 38%, rgba(90, 110, 200, .10), transparent 60%),
+    radial-gradient(700px 520px at 60% 115%, rgba(255, 59, 63, .09), transparent 65%),
+    radial-gradient(1.2px 1.2px at 12% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 32% 72%, #fff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 58% 34%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 78% 82%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 88% 22%, #ffd9da 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 46% 56%, #fff 50%, transparent 51%),
+    radial-gradient(1.8px 1.8px at 8% 64%, #fff 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 66% 6%, #cfd8ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 92% 48%, #fff 50%, transparent 51%);
+  background-size: 100% 100%, 100% 100%, 150px 150px, 210px 210px, 290px 290px, 180px 180px, 260px 260px, 340px 340px, 470px 470px, 230px 230px, 130px 130px;
+  opacity: .95; }
+html.kosmos body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(1.2px 1.2px at 22% 44%, #fff 50%, transparent 51%), radial-gradient(2.2px 2.2px at 70% 12%, #fff 45%, rgba(255, 255, 255, .25) 60%, transparent 70%), radial-gradient(1px 1px at 40% 90%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 84% 70%, #ffd9da 45%, rgba(255, 59, 63, .3) 60%, transparent 70%);
+  background-size: 120px 120px, 380px 380px, 260px 260px, 560px 560px; animation: nku-twinkle 4s ease-in-out infinite alternate; }
+@keyframes nku-twinkle { from { opacity: .2; } to { opacity: 1; } }
+/* now and then a shooting star crosses the sky */
+html.kosmos::after { content: ""; position: fixed; top: 12%; left: 78%; width: 150px; height: 1.5px; z-index: -1; pointer-events: none; border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .95), rgba(255, 120, 122, .4) 40%, transparent); transform: rotate(-30deg) translateX(0); opacity: 0;
+  animation: nku-meteor 14s linear infinite 3s; }
+@keyframes nku-meteor { 0% { opacity: 0; transform: rotate(-30deg) translateX(0); } 1% { opacity: 1; } 6% { opacity: 0; transform: rotate(-30deg) translateX(-520px); } 100% { opacity: 0; transform: rotate(-30deg) translateX(-520px); } }
+html.kosmos .card, html.kosmos .nx-card { background: rgba(19, 17, 24, .74); border-color: rgba(255, 255, 255, .07); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 14px 34px -18px rgba(0, 0, 0, .9); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+html.kosmos .nx-hero { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 0 1px rgba(255, 59, 63, .10), 0 20px 60px -30px rgba(255, 59, 63, .45); }
+html.kosmos .navwrap { background: rgba(7, 6, 11, .78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-color: rgba(255, 255, 255, .06); }
+html.kosmos .nx-big { text-shadow: 0 0 30px rgba(255, 59, 63, .30); }
+html.kosmos .nx-ring svg circle:last-child { filter: drop-shadow(0 0 5px rgba(255, 255, 255, .22)); }
+html.kosmos .nx-chart path:last-child { filter: drop-shadow(0 0 5px rgba(255, 255, 255, .28)); }
+html.kosmos :is(.fab, .sideadd, .nx-quick button:first-child .nx-ic, .btn:not(.ghost)) { box-shadow: 0 0 22px rgba(255, 59, 63, .45); }
+html.kosmos nav.tabbar button[aria-selected="true"] svg { filter: drop-shadow(0 0 6px rgba(255, 59, 63, .75)); }
+html.kosmos :is(.nx-prog > i, .progress > div) { box-shadow: 0 0 12px rgba(255, 59, 63, .55); }
+html.kosmos .nx-quick button:not(:first-child) .nx-ic { background: rgba(19, 17, 24, .7); }
+@media (prefers-reduced-motion: reduce) { html.kosmos body::after { animation: none; } html.kosmos::after { display: none; } }
 </style>
 
 <div class="wrap">
@@ -415,8 +459,8 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=2026-11-11-1"></script>
-<script src="backend.js?v=2026-11-11-1"></script>
+<script src="config.js?v=2026-12-06-1"></script>
+<script src="backend.js?v=2026-12-06-1"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>
 (() => {
@@ -445,7 +489,7 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
   }
   document.querySelectorAll("nav.tabbar button[role=tab]").forEach(b => b.addEventListener("click", () => show(b.dataset.view)));
   /* ---------- settings: kept in the database so phone and computer match, cached on the device for an instant start ---------- */
-  const DEFAULT_CFG = { motyw: "system", tekst: "normalny", ekran: "start", prywatny: false, spokojny: false, wplata: 5000, glos: "zofia" };
+  const DEFAULT_CFG = { motyw: "system", tekst: "normalny", ekran: "start", prywatny: false, spokojny: false, wplata: 5000, glos: "zofia", kosmos: true };
   let CFG = { ...DEFAULT_CFG };
   try { CFG = { ...CFG, ...JSON.parse(localStorage.getItem("portfel-ust") || "{}") }; } catch (e) {}
   function applyCfg() {
@@ -456,10 +500,14 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
     root.style.fontSize = CFG.tekst === "duzy" ? "112.5%" : "";
     document.body.style.fontSize = CFG.tekst === "duzy" ? "18px" : "";
     root.classList.toggle("priv", !!CFG.prywatny);
+    // the night sky only makes sense on a dark background
+    const dark = CFG.motyw === "ciemny" || (CFG.motyw !== "jasny" && matchMedia("(prefers-color-scheme: dark)").matches);
+    root.classList.toggle("kosmos", CFG.kosmos !== false && dark);
     $("#priv-btn").setAttribute("aria-pressed", String(!!CFG.prywatny));
     try { localStorage.setItem("portfel-ust", JSON.stringify(CFG)); } catch (e) {}
   }
   applyCfg();
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyCfg);
   async function saveCfg(patch) {
     CFG = { ...CFG, ...patch };
     applyCfg(); queue();
@@ -480,8 +528,8 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
   /* ---------- sub-pages: long tabs split into short pages (pills under the header) ---------- */
   const SUBS = {
     budzet: [["miesiac", "Podsumowanie", ["Wydatki", "Stałe opłaty", "Ostatnie miesiące"]], ["wpisy", "Wpisy i limity", ["Wpisy", "Limity"]]],
-    portfel: [["przeglad", "Przegląd", ["Pozycje", "Wartość w czasie"]], ["wplata", "Wpłata", ["Następna wpłata"]], ["sklad", "Skład i ryzyko", ["Co mam w środku", "Test na kryzys", "Rynek w tym tygodniu"]], ["historia", "Historia", ["Historia transakcji"]]],
-    cele: [["cele", "Cele", ["Cel", "Majątek w czasie", "Cele oszczędnościowe", "Poduszka", "Zapisz cele"]], ["konta", "IKE, obligacje, podatki", ["IKE", "Obligacje", "Podatki", "Zapisz cele"]], ["kalk", "Kalkulator", ["Kalkulator"]]],
+    portfel: [["przeglad", "Przegląd", ["Plan", "Pozycje"]], ["wplata", "Wpłata", ["Następna wpłata"]], ["sklad", "Skład i ryzyko", ["Co mam w środku", "Test na kryzys", "Rynek w tym tygodniu"]], ["historia", "Historia", ["Historia transakcji"]]],
+    cele: [["cele", "Cele", ["Cele oszczędnościowe", "Poduszka", "Zapisz cele"]], ["konta", "IKE, obligacje, podatki", ["IKE", "Obligacje", "Podatki", "Zapisz cele"]], ["kalk", "Kalkulator", ["Kalkulator"]]],
     raporty: [["raporty", "Raporty", ["Raporty dzienne", "Raporty tygodniowe"]], ["miesiac", "Miesiąc", ["Podsumowanie miesiąca"]], ["tezy", "Tezy i dziennik", ["Tezy", "Dziennik decyzji"]], ["obs", "Obserwatorium", ["Obserwatorium"]], ["analiza", "Analiza", ["Analiza portfela", "Wcześniejsze analizy"]]]
   };
   let SUB = {};
@@ -625,11 +673,55 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
   const monthName = m => { const [y, mo] = m.split("-").map(Number); return new Date(y, mo - 1, 1).toLocaleDateString("pl-PL", { month: "long", year: "numeric" }); };
   function monthSum(m) {
     const e = S.budzet.filter(x => monthOf(x.data) === m);
-    const sum = t => e.filter(x => x.typ === t).reduce((s, x) => s + (+x.kwota || 0), 0);
+    const sum = t => e.filter(x => x.typ === t && !x.przeniesione).reduce((s, x) => s + (+x.kwota || 0), 0);
     const byCat = {};
     for (const x of e.filter(x => x.typ === "wydatek")) byCat[x.kategoria] = (byCat[x.kategoria] || 0) + (+x.kwota || 0);
-    return { e, przychod: sum("przychod"), wydatek: sum("wydatek"), odlozone: sum("odlozone"), byCat };
+    // money carried over from last month counts towards "left", not as income (it would lower the savings rate)
+    const carry = e.filter(x => x.przeniesione).reduce((s, x) => s + (+x.kwota || 0), 0);
+    return { e, przychod: sum("przychod"), wydatek: sum("wydatek"), odlozone: sum("odlozone"), carry, byCat };
   }
+  /* ---------- last month's leftover: what was neither spent nor put aside gets a decision, so it does not vanish ---------- */
+  const GEN = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
+  const genOf = m => GEN[+m.slice(5) - 1];
+  const leftOf = x => Math.round((x.przychod + x.carry - x.wydatek - x.odlozone) * 100) / 100;
+  function carryInfo() {
+    const m = shiftMonth(curMonth(), -1), x = monthSum(m);
+    const done = S.budzetCfg?.przeniesienia?.[m] || null;
+    return { m, left: leftOf(x), done, any: x.e.length > 0 };
+  }
+  function carryBox() {
+    const { m, left, done, any } = carryInfo();
+    if (done) return `<p class="nx-carried"><span class="up">✓</span> ${zl(done.kwota, 2)} z ${genOf(m)}: ${esc(done.opis)}</p>`;
+    if (!any || !(left >= 1) || !S.canWrite || !db) return "";
+    const goals = (S.cele?.oszczednosci || []).filter(g => g.nazwa);
+    return `<div class="nx-carry"><div class="nx-row"><span><span class="nx-label">Zostało z ${genOf(m)}</span><br><span class="note">ani wydane, ani odłożone</span></span><strong class="nx-num up nx-carry-v">+${zl(left, 2)}</strong></div>
+      <p class="note">Zdecyduj, gdzie trafią, żeby nie zniknęły z rachunków. Każdy przycisk kliknij dwa razy.</p>
+      <div class="nx-carry-acts"><button class="btn" type="button" data-carry="miesiac">Do budżetu ${genOf(curMonth())}</button><button class="btn ghost" type="button" data-carry="poduszka">Do poduszki</button>${goals.map((g, i) => `<button class="btn ghost" type="button" data-carry="cel:${i}">Na cel: ${esc(g.nazwa)}</button>`).join("")}<button class="link" type="button" data-carry="zostaw">Zostaw na koncie</button></div></div>`;
+  }
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("[data-carry]"); if (!b || b.disabled || !db) return;
+    if (!armed(b, "Na pewno? Kliknij jeszcze raz")) return;
+    const { m, left } = carryInfo(), cur = curMonth(), kind = b.dataset.carry;
+    const last = m + "-" + String(new Date(+m.slice(0, 4), +m.slice(5), 0).getDate()).padStart(2, "0");
+    b.disabled = true;
+    try {
+      let opis = "zostawione na koncie";
+      if (kind === "miesiac") {
+        await db.collection("budzet").add({ data: cur + "-01", typ: "przychod", kategoria: "Z poprzedniego miesiąca", kwota: left, opis: "Zostało z " + genOf(m), przeniesione: true, z_miesiaca: m });
+        opis = "przeniesione do budżetu " + genOf(cur);
+      } else if (kind === "poduszka") {
+        await db.collection("budzet").add({ data: last, typ: "odlozone", kategoria: "Poduszka", kwota: left, opis: "Zostało z " + genOf(m), z_miesiaca: m });
+        const pod = S.cele?.poduszka || {};
+        await db.doc("app/cele").set({ ...(S.cele || {}), poduszka: { ...pod, zebrane: Math.round(((+pod.zebrane || 0) + left) * 100) / 100 } });
+        opis = "odłożone do poduszki";
+      } else if (kind.startsWith("cel:")) {
+        const g = (S.cele?.oszczednosci || []).filter(g => g.nazwa)[+kind.slice(4)];
+        await db.collection("budzet").add({ data: last, typ: "odlozone", kategoria: goalCat(g), kwota: left, opis: "Zostało z " + genOf(m), z_miesiaca: m });
+        opis = "odłożone na cel: " + g.nazwa;
+      }
+      await db.doc("app/budzet").set({ ...(S.budzetCfg || {}), przeniesienia: { ...(S.budzetCfg?.przeniesienia || {}), [m]: { kwota: left, gdzie: kind, opis, data: today() } } });
+    } catch (err) { b.disabled = false; b.textContent = writeErr(err); }
+  });
   function avgMonthlyExpenses() {
     const months = [...new Set(S.budzet.filter(x => x.typ === "wydatek").map(x => monthOf(x.data)))].filter(m => m < curMonth()).sort().slice(-3);
     if (!months.length) return null;
@@ -899,7 +991,7 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
       <div class="levels">${x.ans.map((t, j) => `<button type="button" data-quiz="${x.id}:${j}" ${a != null ? "disabled" : ""} aria-pressed="${a === j}" style="${a != null && j === x.ok ? "border-color:var(--up);box-shadow:0 0 0 1px var(--up) inset" : ""}">${esc(t)}${a != null && j === x.ok ? " ✓" : a === j ? " ✗" : ""}</button>`).join("")}</div>
       ${a != null ? `<p class="note">${a === x.ok ? "Dobrze." : "Prawidłowo: " + esc(x.ans[x.ok]) + "."} <button class="link" type="button" data-tip="${x.key}">Wyjaśnienie</button></p>` : ""}</div>`; }).join("");
     return done ? `<details class="more card"><summary><span>Quiz tygodnia <span class="${score === 3 ? "up" : ""}">${score}/3</span></span></summary>${body}<p class="note">Nowe pytania w poniedziałek.</p></details>`
-      : `<div class="card"><header><h2>Quiz tygodnia</h2><span class="note">3 pytania · 1 minuta</span></header>${body}</div>`;
+      : `<details class="more card"><summary><span>Quiz tygodnia <span class="note">3 pytania · 1 minuta</span></span></summary>${body}</details>`;
   }
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-quiz]"); if (!b || b.disabled) return;
@@ -975,7 +1067,7 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
     }
     function month(m) {
       const inM = S.budzet.filter(b => (b.data || "").startsWith(m));
-      const sum = typ => inM.filter(b => b.typ === typ).reduce((s, b) => s + (+b.kwota || 0), 0);
+      const sum = typ => inM.filter(b => b.typ === typ && !b.przeniesione).reduce((s, b) => s + (+b.kwota || 0), 0);
       const bought = S.tx.filter(t => (t.data || "").startsWith(m) && !t.otwarcie && !isSell(t)).reduce((s, t) => s + (+t.kwota_pln || 0), 0);
       const przychod = sum("przychod"), wydatek = sum("wydatek"), odlozone = sum("odlozone");
       const stale = inM.filter(b => b.typ === "wydatek" && b.stale).reduce((s, b) => s + (+b.kwota || 0), 0);
@@ -1101,6 +1193,7 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
       const mName = MIES[+m.slice(5) - 1], stageName = s => s >= 1e6 ? "1 mln zł" : nf(s / 1000) + " tys. zł";
       return `<section class="nx-card nx" aria-label="Miesiąc i cel">
         <header><h2>${mName[0].toUpperCase() + mName.slice(1)}</h2><button type="button" class="nx-link" data-go="budzet">Budżet ›</button></header>
+        ${carryBox()}
         ${B.kwota ? `<div class="nx-budget">
             <div class="nx-row"><span><span class="nx-label">Wydano</span><br><strong class="nx-num">${zl(M.wydatek)}</strong> <span class="note">z ${zl(B.kwota)}</span></span>
               <span style="text-align:right"><span class="nx-label">${left >= 0 ? "Zostało" : "Ponad budżet"}</span><br><strong class="nx-num ${left >= 0 ? "up" : "down"}">${zl(Math.abs(left))}</strong></span></div>
@@ -1110,6 +1203,7 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
         <div class="nx-sep"></div>
         <div class="nx-row"><span><span class="nx-label">Następny próg: ${stageName(next)}</span><br><strong class="nx-num">brakuje ${zl(Math.max(0, next - W.now))}</strong></span><span class="nx-num nx-pctbig">${nf(prog, 0)}%</span></div>
         <div class="nx-bar nx-bar-l"><i style="width:${prog}%;background:var(--red)"></i></div>
+        ${+today().slice(8) <= 10 ? `<button type="button" class="nx-link" style="justify-self:start" data-go="raporty:miesiac">Jak poszedł ${MIES[(+m.slice(5) + 10) % 12]} ›</button>` : ""}
         ${pmt != null && tempo ? `<p class="note">Do ${goal ? "celu " + zl(goal) : "miliona"} w ${rok}: potrzeba ok. <b class="nx-ink">${zl(pmt)}</b> miesięcznie (przy 5% rocznie), Twój plan to <b class="nx-ink">${zl(tempo)}</b>. <span class="${tempo >= pmt ? "up" : "down"}">${tempo >= pmt ? "Zdążysz." : `Brakuje ok. ${zl(pmt - tempo)} miesięcznie.`}</span></p>` : `<p class="note">Ustaw w planie rok celu, a policzę, ile trzeba odkładać miesięcznie.</p>`}
       </section>`;
     }
@@ -1121,22 +1215,30 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
     return { top, bottom, bind };
   })();
 
+  // Dziś: what needs doing (from the checks), the daily habits and the morning press review, in one card
+  function todayCard(c) {
+    const ord = ["todo", "warn", "info", "ok"], ch = checks(c).sort((a, b) => ord.indexOf(a.lvl) - ord.indexOf(b.lvl));
+    const main = ch.filter(x => x.lvl === "todo" || x.lvl === "warn"), rest = ch.filter(x => !main.includes(x));
+    const li = x => `<li><span class="ic ${x.lvl}">${x.lvl === "ok" ? "✓" : x.lvl === "info" ? "i" : "!"}</span><div><div>${esc(x.t)}</div>${x.s ? `<div class="note">${esc(x.s)}</div>` : ""}</div><button class="go" type="button" data-go="${x.go}">${x.go === "plan" ? "Ustaw" : x.go.startsWith("add") ? "Dodaj" : "Otwórz"}</button></li>`;
+    const items = dayItems(), n = items.filter(dayDone).length;
+    const d = S.dzienne[0], fresh = d && (Date.now() - new Date(d.data + "T12:00:00")) / 86400000 <= 4;
+    return `<div class="card">
+      <header><h2>Dziś, ${esc(new Date().toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long" }))}</h2><span class="note">${main.length ? `${main.length} do zrobienia · ` : ""}${n} z ${items.length}</span></header>
+      ${main.length ? `<ul class="checks">${main.map(li).join("")}</ul>` : ""}
+      <ol class="steps" id="day-steps">${items.map(s => { const dn = dayDone(s); return `<li class="${dn ? "done" : ""}"><input type="checkbox" id="dz-${s.id}" ${dn ? "checked" : ""} ${S.canWrite && db ? "" : "disabled"} aria-label="${esc(s.t)}"><span>${esc(s.t)}</span>${s.lesson ? `<button class="go" type="button" data-lesson="${s.lesson}">Czytaj</button>` : s.tip ? `<button class="go" type="button" data-tip="${s.tip}">Czytaj</button>` : `<button class="go" type="button" data-go="${s.go}" data-day="${s.id}">${s.go.startsWith("add") ? "Dodaj" : "Otwórz"}</button>`}</li>`; }).join("")}</ol>
+      ${fresh ? `<details class="more"><summary>Prasówka w skrócie <span class="note mono">${esc(d.data)}</span></summary><div class="md">${md(d.podsumowanie || d.tresc)}</div><div class="actions">${listenAllBtn()}<button class="go" type="button" data-go="raporty:raporty">Cały raport</button></div></details>` : ""}
+      ${rest.length ? `<details class="more"><summary>Do wiadomości (${rest.length})</summary><ul class="checks">${rest.map(li).join("")}</ul></details>` : ""}
+      ${!main.length && n === items.length ? '<p class="note">Na dziś wszystko. Przy horyzoncie 10 lat więcej nie trzeba.</p>' : ""}
+    </div>`;
+  }
   function renderStart(c) {
     const el = $("#v-start");
-    const ch = checks(c);
-    const todo = ch.filter(x => x.lvl === "todo" || x.lvl === "warn").length;
     const done = STEPS.filter(s => stepDone(s.id)).length;
     el.innerHTML = `<div style="display:grid;gap:18px">
       ${NOWY.top()}
-      <div class="card">
-        <div class="status-head"><div class="mark ${todo ? "todo" : "ok"}">${todo ? todo : "✓"}</div>
-          <div><h2>${todo ? (todo === 1 ? "Jedna rzecz do zrobienia" : `${todo} rzeczy do zrobienia`) : "Spokojnie. Wszystko według planu."}</h2><p class="note">${todo ? "Pozostałe sprawy są w porządku albo tylko do wiadomości." : "Nic nie wymaga Twojej uwagi."}</p></div></div>
-        ${(() => { const ord = ["todo", "warn", "info", "ok"], sorted = ch.sort((a, b) => ord.indexOf(a.lvl) - ord.indexOf(b.lvl));
-          const li = x => `<li><span class="ic ${x.lvl}">${x.lvl === "ok" ? "✓" : x.lvl === "info" ? "i" : "!"}</span><div><div>${esc(x.t)}</div>${x.s ? `<div class="note">${esc(x.s)}</div>` : ""}</div><button class="go" type="button" data-go="${x.go}">${x.go === "plan" ? "Ustaw" : x.go.startsWith("add") ? "Dodaj" : "Otwórz"}</button></li>`;
-          const main = sorted.filter(x => x.lvl === "todo" || x.lvl === "warn"), rest = sorted.filter(x => !main.includes(x));
-          return `${main.length ? `<ul class="checks">${main.map(li).join("")}</ul>` : ""}${rest.length ? `<details class="more"><summary>Do wiadomości (${rest.length})</summary><ul class="checks">${rest.map(li).join("")}</ul></details>` : ""}`; })()}
-      </div>
+      ${todayCard(c)}
       ${NOWY.bottom()}
+      ${obsTeaser()}
       ${(() => {
         if (poziom() !== "poczatkujacy") return "";
         const done = s => s.id === "plan" ? !!S.plan : s.id === "zakup" ? S.tx.some(t => !t.otwarcie) || !!CFG.lekcje?.zakup : s.id === "ike" ? !!(CFG.lekcje?.ike || CFG.lekcje?.ikze || CFG.lekcje?.konto_zwykle) : !!CFG.lekcje?.[s.id];
@@ -1147,28 +1249,10 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
           <ol class="steps">${PIERWSZE.map(s => `<li class="${done(s) ? "done" : ""}"><span class="ic ${done(s) ? "ok" : "info"}" aria-hidden="true">${done(s) ? "✓" : "·"}</span><span>${esc(s.t)}</span>${s.go ? `<button class="go" type="button" data-go="${s.go}">Ustaw</button>` : `<button class="go" type="button" data-tip="${s.id}">Czytaj</button>`}</li>`).join("")}</ol>
           <div class="actions"><button class="btn ghost" type="button" data-tip="lista">Słownik pojęć</button><span class="note">Poziom zmienisz w ustawieniach.</span></div></div>`;
       })()}
-      ${(() => { const d = S.dzienne[0]; if (!d || (Date.now() - new Date(d.data + "T12:00:00")) / 86400000 > 4) return ""; return `<div class="card"><header><h2>Prasówka</h2><span class="note">${esc(d.data)}</span></header><div class="md">${md(d.podsumowanie || d.tresc)}</div><div class="actions">${listenAllBtn()}<button class="go" type="button" data-go="raporty:raporty">Cały raport</button></div></div>`; })()}
-      ${obsTeaser()}
-      ${(() => { const items = dayItems(), n = items.filter(dayDone).length; return `<div class="card">
-        <header><h2>Dziś: ${esc(new Date().toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long" }))}</h2><span class="note">${n} z ${items.length} · ok. 5 minut</span></header>
-        <div class="progress"><div style="width:${n / items.length * 100}%"></div></div>
-        <ol class="steps" id="day-steps">${items.map(s => { const d = dayDone(s); return `<li class="${d ? "done" : ""}"><input type="checkbox" id="dz-${s.id}" ${d ? "checked" : ""} ${S.canWrite && db ? "" : "disabled"} aria-label="${esc(s.t)}"><span>${esc(s.t)}</span>${s.lesson ? `<button class="go" type="button" data-lesson="${s.lesson}">Czytaj</button>` : s.tip ? `<button class="go" type="button" data-tip="${s.tip}">Czytaj</button>` : `<button class="go" type="button" data-go="${s.go}" data-day="${s.id}">${s.go.startsWith("add") ? "Dodaj" : "Otwórz"}</button>`}</li>`; }).join("")}</ol>
-        ${n === items.length ? '<p class="note">Na dziś wszystko. Przy horyzoncie 10 lat więcej nie trzeba.</p>' : ""}
-      </div>`; })()}
       ${quizCard()}
-      ${(() => { // first week of a month: last month at a glance
-        if (+today().slice(8) > 7) return "";
-        const m = shiftMonth(curMonth(), -1), x = monthSummary(m);
-        if (!x.etfIn && !x.b.przychod && x.majD == null) return ""; // nothing worth a card yet
-        return `<div class="card"><header><h2>${esc(cap(monthName(m)))} w skrócie</h2><span class="note">podsumowanie miesiąca</span></header>
-          <div class="chips">${x.etfIn ? `<span class="chip">Na ETF-y <b>${zl(x.etfIn)}</b></span>` : ""}${x.b.przychod ? `<span class="chip">Oszczędzone <b>${pct(x.b.odlozone / x.b.przychod * 100, 0, false)}</b></span>` : ""}${x.majD != null ? `<span class="chip">Majątek <b class="${cls(x.majD)}">${szl(x.majD)}</b></span>` : ""}</div>
-          <div class="actions"><button class="go" type="button" data-go="raporty:miesiac">Całe podsumowanie</button></div></div>`; })()}
       ${(() => { const list = `<ol class="steps" id="month-steps">${STEPS.map(s => { const d = stepDone(s.id); return `<li class="${d ? "done" : ""}"><input type="checkbox" id="st-${s.id}" ${d ? "checked" : ""} ${S.canWrite && db ? "" : "disabled"} aria-label="${esc(s.t)}"><span>${esc(s.t)}</span><button class="go" type="button" data-go="${s.go}">${s.go.startsWith("add") ? "Dodaj" : "Otwórz"}</button></li>`; }).join("")}</ol>`;
-        // a finished monthly review folds into one line, so the daily card stays the main thing
-        return done === STEPS.length ? `<details class="more card"><summary><span>Przegląd: ${esc(monthName(curMonth()))} <span class="up">✓ zrobiony</span></span></summary>${list}</details>`
-          : `<div class="card"><header><h2>Przegląd: ${esc(monthName(curMonth()))}</h2><span class="note">${done} z ${STEPS.length} · raz w miesiącu, ok. 20 minut</span></header>
-          <div class="progress"><div style="width:${done / STEPS.length * 100}%"></div></div>${list}</div>`; })()}
-      ${c.roles.length ? `<details class="more card"><summary>Plan ${esc(S.plan?.rdzen_satelity || "")} i zmiana planu</summary><p class="note">czerwona kreska = cel</p><div class="roles">${c.roles.map(r => `<div class="role"><div class="row"><span>${esc(r.nazwa)}</span><span class="mono">${c.list.length ? nf(r.waga, 1) + "% / " : ""}${r.cel}%</span></div>${bar(c.list.length ? r.waga : 0, 100, r.cel, r.rola === "rdzen" ? "" : "red")}</div>`).join("")}</div>${S.canWrite ? `<div class="actions"><button class="btn ghost" type="button" data-go="plan">Zmień plan</button><span class="note">cel, podział, fundusze, tezy</span></div>` : ""}</details>` : ""}
+        // the monthly review is one line until it is opened
+        return `<details class="more card"><summary><span>Przegląd miesiąca ${done === STEPS.length ? '<span class="up">✓ zrobiony</span>' : `<span class="note">${done} z ${STEPS.length}</span>`}</span></summary><p class="note">Raz w miesiącu, ok. 20 minut.</p>${list}</details>`; })()}
     </div>`;
     NOWY.bind(el, () => renderStart(c));
     el.querySelectorAll("#day-steps input").forEach(inp => inp.addEventListener("change", () => markDay(inp.id.slice(3), inp.checked)));
@@ -1186,7 +1270,7 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
   function renderBudzet() {
     const el = $("#v-budzet");
     const m = monthSum(bMonth), p = monthSum(shiftMonth(bMonth, -1));
-    const zostalo = m.przychod - m.wydatek - m.odlozone;
+    const zostalo = leftOf(m);
     const lim = limits();
     const rows = [...new Set([...Object.keys(m.byCat), ...Object.keys(lim)])]
       .map(k => ({ k, v: m.byCat[k] || 0, l: +lim[k] || 0, pv: p.byCat[k] || 0 })).sort((a, b) => b.v - a.v);
@@ -1196,7 +1280,7 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
     el.innerHTML = `<div style="display:grid;gap:18px">
       <div class="monthnav"><button type="button" id="bm-prev" aria-label="Poprzedni miesiąc">‹</button><strong>${esc(monthName(bMonth))}</strong><button type="button" id="bm-next" aria-label="Następny miesiąc">›</button></div>
       <div class="hero"><span class="label">Zostało do rozdysponowania</span><div class="big ${cls(zostalo)}">${zl(zostalo)}</div>
-        <div class="chips"><span class="chip">Przychody <b>${zl(m.przychod)}</b></span><span class="chip">Wydatki <b>${zl(m.wydatek)}</b></span><span class="chip">Odłożone <b>${zl(m.odlozone)}</b></span>${m.przychod ? `<span class="chip">Oszczędzasz <b>${pct(m.odlozone / m.przychod * 100, 0, false)}</b></span>` : ""}</div>
+        <div class="chips"><span class="chip">Przychody <b>${zl(m.przychod)}</b></span>${m.carry ? `<span class="chip">Z poprzedniego miesiąca <b>${zl(m.carry)}</b></span>` : ""}<span class="chip">Wydatki <b>${zl(m.wydatek)}</b></span><span class="chip">Odłożone <b>${zl(m.odlozone)}</b></span>${m.przychod ? `<span class="chip">Oszczędzasz <b>${pct(m.odlozone / m.przychod * 100, 0, false)}</b></span>` : ""}</div>
         ${avg ? `<p class="note">Średnie wydatki z ${avg.months} ost. miesięcy: ${zl(avg.avg)}</p>` : ""}
       </div>
       ${stale.length && S.canWrite ? `<div class="card"><header><h3>Stałe opłaty z ${esc(monthName(shiftMonth(bMonth, -1)))}</h3><span class="note">${stale.length} pozycji, ${zl(stale.reduce((s, x) => s + (+x.kwota || 0), 0))}</span></header><div class="actions"><button class="btn" type="button" id="b-copy">Skopiuj do ${esc(monthName(bMonth))}</button></div></div>` : ""}
@@ -1249,31 +1333,12 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
       const nc = $("#b-newcat").value.trim();
       if (nc && !kat.wydatek.includes(nc)) kat.wydatek.splice(kat.wydatek.length - 1, 0, nc);
       $("#b-limsave").disabled = true; $("#b-limmsg").textContent = "Zapisuję…";
-      try { await db.doc("app/budzet").set({ kategorie: kat, limity: l }); $("#b-limmsg").textContent = "Zapisano."; } catch (err) { $("#b-limmsg").textContent = writeErr(err); }
+      try { await db.doc("app/budzet").set({ ...(S.budzetCfg || {}), kategorie: kat, limity: l }); $("#b-limmsg").textContent = "Zapisano."; } catch (err) { $("#b-limmsg").textContent = writeErr(err); }
       $("#b-limsave").disabled = false;
     });
   }
 
   /* ---------- Portfel ---------- */
-  function chart() {
-    const h = [...S.historia].sort((a, b) => a.data.localeCompare(b.data));
-    if (h.length < 2) return `<p class="note">Wykres wartości i wpłat pojawi się po drugiej aktualizacji kursów${h.length ? " (pierwszy punkt: " + esc(h[0].data) + ")" : ""}.</p>`;
-    const W = 520, H = 200, L = 72, R = 10, T = 10, B = 26;
-    const ys = h.flatMap(p => [p.wartosc, p.wplacono]);
-    let lo = Math.min(...ys), hi = Math.max(...ys); const pad = (hi - lo) * 0.1 || hi * 0.05 || 1; lo = Math.max(0, lo - pad); hi += pad;
-    const x = i => L + i * (W - L - R) / (h.length - 1), y = v => T + (hi - v) * (H - T - B) / (hi - lo);
-    const line = k => h.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p[k]).toFixed(1)}`).join("");
-    const ticks = [0, 1, 2].map(i => lo + (hi - lo) * i / 2);
-    const lab = v => new Intl.NumberFormat("pl-PL", { notation: "compact", maximumFractionDigits: 1 }).format(v);
-    const xi = [0, h.length - 1];
-    return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Wartość portfela i suma wpłat">
-      ${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="0" y="${y(v) + 4}" text-anchor="start">${lab(v)}</text>`).join("")}
-      <path d="${line("wplacono")}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
-      <path d="${line("wartosc")}" fill="none" stroke="var(--red)" stroke-width="2.5"/>
-      <circle cx="${x(h.length - 1)}" cy="${y(h[h.length - 1].wartosc)}" r="4" fill="var(--red)"/>
-      ${xi.map(i => `<text x="${x(i)}" y="${H - 6}" text-anchor="${i ? "end" : "start"}">${esc(h[i].data.slice(5))}</text>`).join("")}
-    </svg><p class="note"><span style="color:var(--red)">━</span> wartość &nbsp; ┅ suma wpłat</p>`;
-  }
   /* ---------- fund card: what a fund is, what it did to its holders and what role it plays in the plan ---------- */
   function openFund(isin) {
     const c = calc(), p = c.list.find(x => x.isin === isin), cena = S.stan?.ceny?.[isin], k = KAT[isin], { name, role } = fundIndex();
@@ -1309,22 +1374,6 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
         <div class="s">${pct(w.spadek_proc)} w ${w.miesiace_spadku <= 1 ? "ok. miesiąc" : `${w.miesiace_spadku} mies.`}, odrobione ${mies(w.miesiace_powrotu)}${w.swiat_proc != null ? ` · sam świat: ${pct(w.swiat_proc)}` : ""}</div>
         <div class="s">${maj > base && base ? `cały majątek ${pct(loss / maj * 100)}` : ""}</div></div>`; }).join("")}</div>
       <p class="note">${esc(k.uwaga)} Przeszłość nie powtórzy się tak samo; to skala, a nie prognoza.</p></div>`;
-  }
-  // net worth over time: the history points written since bonds and the cushion were added to them
-  function netChart() {
-    const h = [...S.historia].filter(p => p.majatek != null).sort((a, b) => a.data.localeCompare(b.data));
-    if (h.length < 2) return `<p class="note">Wykres całego majątku zacznie się rysować od najbliższych aktualizacji kursów${h.length ? " (pierwszy punkt: " + esc(h[0].data) + ")" : ""}. Wcześniejsze punkty miały tylko ETF-y.</p>`;
-    const W = 520, H = 180, L = 72, R = 10, T = 10, B = 26;
-    let lo = Math.min(...h.map(p => p.majatek)), hi = Math.max(...h.map(p => p.majatek)); const pad = (hi - lo) * 0.1 || hi * 0.05 || 1; lo = Math.max(0, lo - pad); hi += pad;
-    const x = i => L + i * (W - L - R) / (h.length - 1), y = v => T + (hi - v) * (H - T - B) / (hi - lo);
-    const lab = v => new Intl.NumberFormat("pl-PL", { notation: "compact", maximumFractionDigits: 1 }).format(v);
-    const first = h[0].majatek, last = h[h.length - 1].majatek;
-    return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Majątek w czasie">
-      ${[0, 1, 2].map(i => lo + (hi - lo) * i / 2).map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="0" y="${y(v) + 4}" text-anchor="start">${lab(v)}</text>`).join("")}
-      <path d="${h.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.majatek).toFixed(1)}`).join("")}" fill="none" stroke="var(--red)" stroke-width="2.5"/>
-      <circle cx="${x(h.length - 1)}" cy="${y(last)}" r="4" fill="var(--red)"/>
-      ${[0, h.length - 1].map(i => `<text x="${x(i)}" y="${H - 6}" text-anchor="${i ? "end" : "start"}">${esc(h[i].data.slice(5))}</text>`).join("")}
-    </svg><p class="note">Od ${esc(h[0].data)}: <span class="${cls(last - first)}">${szl(last - first)}</span> (razem z nowymi wpłatami i oszczędnościami).</p>`;
   }
   /* ---------- look-through: the companies and sectors inside all funds together, weighted by what you hold ---------- */
   const SEKTORY = { technology: "Technologia", financial_services: "Finanse", healthcare: "Zdrowie", industrials: "Przemysł", consumer_cyclical: "Dobra luksusowe i handel",
@@ -1383,10 +1432,10 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
         ${S.canWrite && S.plan ? `<div class="actions"><button class="btn" type="button" id="wpl-save">Kupiłem: zapisz całą wpłatę</button><span class="note">Rozłoży kwotę na fundusze i zapisze zakupy naraz.</span></div>` : ""}</div>
       <div class="card"><header><h2>Pozycje</h2><span class="note">${c.list.length}</span></header>
         ${c.list.length ? `<div class="list">${c.list.map(p => { const w = (p.wartosc || 0) - p.koszt; return `<div class="item" data-fund="${esc(p.isin)}" role="button" tabindex="0" style="cursor:pointer"><div class="t">${esc(p.nazwa)} <span class="go">›</span>${skip.has(p.isin) ? ' <span class="pill plain">nie dokupuję</span>' : ""}</div><div class="a">${zl(p.wartosc)}</div><div class="s">${Object.keys(p.konta).filter(k => p.konta[k] > 0).join(", ")} · ${c.total ? nf((p.wartosc || 0) / c.total * 100, 1) : 0}% portfela</div><div class="a ${cls(w)}" style="font-size:.84rem">${szl(w)} (${pct(p.koszt ? w / p.koszt * 100 : null)})</div></div>`; }).join("")}</div>` : '<div class="empty"><strong>Brak pozycji.</strong><span>Dodaj zakup czerwonym plusem albo wyślij Claude zrzut z XTB.</span></div>'}
-        ${S.canWrite ? `<div class="actions"><button class="btn" type="button" data-go="add:etf">Dodaj zakup lub sprzedaż</button><button class="btn ghost" type="button" data-go="plan">Zmień plan</button><button class="go" type="button" data-go="portfel:historia">Popraw lub usuń transakcję</button></div>` : ""}
+        ${S.canWrite ? `<div class="actions"><button class="btn" type="button" data-go="add:etf">Dodaj zakup lub sprzedaż</button><button class="go" type="button" data-go="portfel:historia">Popraw lub usuń transakcję</button></div>` : ""}
       </div>
       ${insideCard(c)}
-      <div class="card"><header><h2>Wartość w czasie</h2></header>${chart()}</div>
+      ${c.roles.length ? `<div class="card"><header><h2>Plan ${esc(S.plan?.rdzen_satelity || "")}</h2><span class="note">czerwona kreska = cel</span></header><div class="roles">${c.roles.map(r => `<div class="role"><div class="row"><span>${esc(r.nazwa)}</span><span class="mono">${c.list.length ? nf(r.waga, 1) + "% / " : ""}${r.cel}%</span></div>${bar(c.list.length ? r.waga : 0, 100, r.cel, r.rola === "rdzen" ? "" : "red")}</div>`).join("")}</div>${S.canWrite ? `<div class="actions"><button class="btn ghost" type="button" data-go="plan">Zmień plan</button><span class="note">cel, podział, fundusze, tezy</span></div>` : ""}</div>` : ""}
       ${crisisCard(c)}
       <details class="more card"><summary>Rynek w tym tygodniu</summary>
         <div class="tablebox"><table><thead><tr><th>Fundusz</th><th class="n">Tydzień PLN</th><th class="n">Miesiąc PLN</th></tr></thead><tbody>${etf.map(([isin, p]) => `<tr data-fund="${esc(isin)}" style="cursor:pointer"><td>${esc(name[isin] || isin)}<div class="note">${c.list.some(x => x.isin === isin) ? "masz" : "w planie"} · ${esc(p.symbol)} · ${pct(p.tydz_proc, 2)} ${esc(p.waluta)}</div></td><td class="n ${cls(p.tydz_pln_proc)}">${pct(p.tydz_pln_proc, 2)}</td><td class="n ${cls(p.mies_pln_proc)}">${pct(p.mies_pln_proc, 2)}</td></tr>`).join("")}</tbody></table></div>
@@ -1477,11 +1526,6 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
     const goalsRaw = (ce.oszczednosci || []).map(g => ({ nazwa: g.nazwa || "", kwota: g.kwota ?? "", zebrane: g.zebrane ?? "", termin: g.termin || "" }));
     const goals = goalsRaw.filter(g => g.nazwa).map(g => { const zB = S.budzet.filter(x => x.typ === "odlozone" && x.kategoria === goalCat(g)).reduce((s, x) => s + (+x.kwota || 0), 0); return { ...g, kwota: +g.kwota || 0, zBudzetu: zB, razem: (+g.zebrane || 0) + zB }; });
     el.innerHTML = `<div style="display:grid;gap:18px">
-      ${(() => { const pr = S.plan?.profil || {}; if (!+pr.cel_kwota) return ""; const maj = calc().total + bondsValue() + (+(pod.zebrane || 0)); const yrs = Math.max(0, +pr.cel_rok - new Date().getFullYear()); const est = fv(maj, +pr.wplata || 0, .04, yrs);
-        return `<div class="card"><header><h2>Cel: ${esc({ emerytura: "emerytura", mieszkanie: "mieszkanie / duży zakup", pomnazanie: "pomnażanie" }[pr.cel] || "mój cel")}</h2><span class="note">${zl(+pr.cel_kwota)} do ${esc(pr.cel_rok)}</span></header>
-          <div class="role"><div class="row"><span>Majątek ${zl(maj)}</span><span class="mono">${pct(maj / pr.cel_kwota * 100, 0, false)}</span></div>${bar(maj, +pr.cel_kwota, null, "red")}</div>
-          ${yrs ? `<p class="note">Przy wpłatach ${zl(+pr.wplata)} miesięcznie i założonych 4% rocznie po inflacji byłoby ok. ${zl(est)} w ${esc(pr.cel_rok)}. To ilustracja, nie prognoza.</p>` : ""}</div>`; })()}
-      <div class="card"><header><h2>Majątek w czasie</h2><span class="note">ETF + obligacje + poduszka</span></header>${netChart()}</div>
       <div class="card"><header><h2>Cele oszczędnościowe</h2><span class="note">${goals.length ? goals.length + " " + (goals.length === 1 ? "cel" : goals.length < 5 ? "cele" : "celów") : "wakacje, auto, wkład…"}</span></header>
         ${goals.length ? `<div class="roles">${goals.map(g => { const left = Math.max(0, g.kwota - g.razem), mies = g.termin ? Math.max(1, Math.round((new Date(g.termin + "-01T12:00:00") - new Date()) / 2629800000)) : 0;
           return `<div class="role"><div class="row"><span><strong>${esc(g.nazwa)}</strong>${g.termin ? ` <span class="note">termin: ${esc(monthName(g.termin))}</span>` : ""}</span><span class="mono">${zl(g.razem)} / ${zl(g.kwota)}</span></div>${bar(g.razem, g.kwota || 1, null, g.razem >= g.kwota ? "" : "red")}
@@ -1895,6 +1939,8 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
     if (x.etfD != null) rows.push(li("info", `ETF-y: <strong class="${cls(x.etfD)}">${szl(x.etfD)}</strong>, z czego wpłaty ${szl(x.etfIn - x.etfOut)}, a rynek <span class="${cls(x.rynek)}">${szl(x.rynek)}</span>`));
     if (x.majD != null) rows.push(li("info", `Cały majątek: <strong class="${cls(x.majD)}">${szl(x.majD)}</strong>${goal && x.endP?.majatek ? ` · ${pct(x.endP.majatek / goal * 100, 0, false)} celu` : ""}`));
     if (x.b.przychod) rows.push(li(rate >= 20 ? "ok" : "info", `Budżet: przychody ${zl(x.b.przychod)}, wydatki ${zl(x.b.wydatek)}, odłożone ${zl(x.b.odlozone)} · <strong>oszczędzasz ${pct(rate, 0, false)}</strong>${rateP != null ? ` (miesiąc wcześniej ${pct(rateP, 0, false)})` : ""}`));
+    if (x.b.przychod) { const left = leftOf(x.b), dn = S.budzetCfg?.przeniesienia?.[m];
+      rows.push(li(left >= 0 ? "ok" : "warn", left >= 0 ? `Zostało niewydane: <strong>${zl(left, 2)}</strong>${dn ? ` · ${esc(dn.opis)}` : cur ? "" : " · decyzja czeka na Starcie"}` : `Wydatki i odłożone przekroczyły przychody o <strong>${zl(-left, 2)}</strong>`)); }
     if (x.topCat.length) rows.push(li("info", `Najwięcej wydałeś na: ${x.topCat.map(([k, v]) => `${esc(k)} ${zl(v)}`).join(", ")}`));
     if (x.over.length) rows.push(li("warn", `Przekroczone limity: ${x.over.map(([k, v]) => `${esc(k)} o ${zl(v - limits()[k])}`).join(", ")}`));
     if (x.dz.length) rows.push(li("info", `Dziennik: ${x.dz.length} ${x.dz.length === 1 ? "decyzja" : x.dz.length < 5 ? "decyzje" : "decyzji"}${x.dz.some(j => ["strach", "fomo", "chciwosc"].includes(j.emocja)) ? ", w tym podjęte w emocjach: warto je przeczytać" : ""}`));
@@ -2239,6 +2285,7 @@ ${JSON.stringify(data)}`;
         <div class="setrow"><span class="label">Wielkość tekstu</span>${seg("tekst", [["normalny", "Normalny"], ["duzy", "Duży"]], 2)}</div>
         <div class="setrow"><span class="label">Ekran po otwarciu</span>${seg("ekran", [["start", "Start"], ["budzet", "Budżet"], ["ostatnia", "Ostatni"]], 3)}</div>
         <label class="switch" for="cfg-priv"><span><strong>Ukryj kwoty</strong><br><span class="note">Rozmywa liczby, np. w tramwaju. Szybki przełącznik: ikona oka u góry.</span></span><input type="checkbox" id="cfg-priv" ${CFG.prywatny ? "checked" : ""}></label>
+        <label class="switch" for="cfg-kos"><span><strong>Tryb kosmiczny</strong><br><span class="note">Gwiazdy i poświata w ciemnym motywie, te same kolory. W jasnym motywie się nie włącza.</span></span><input type="checkbox" id="cfg-kos" ${CFG.kosmos !== false ? "checked" : ""}></label>
         <label class="switch" for="cfg-calm"><span><strong>Tryb spokojny</strong><br><span class="note">Chowa zmiany z ostatniego tygodnia. Przy horyzoncie 10 lat to i tak szum.</span></span><input type="checkbox" id="cfg-calm" ${CFG.spokojny ? "checked" : ""}></label>
         <div class="fgrid"><div class="field"><label for="cfg-wpl">Zwykła miesięczna wpłata na ETF-y (zł)</label><input id="cfg-wpl" type="number" min="0" step="100" inputmode="numeric" value="${esc(CFG.wplata)}"></div>
           <div class="field"><label for="cfg-pay">Dzień wypłaty (1–31)</label><input id="cfg-pay" type="number" min="1" max="31" step="1" inputmode="numeric" value="${esc(CFG.dzien_wyplaty || "")}" placeholder="np. 10"></div></div>
@@ -2270,6 +2317,7 @@ ${JSON.stringify(data)}`;
       };
       $("#cfg-priv").onchange =e => saveCfg({ prywatny: e.target.checked });
       $("#cfg-calm").onchange = e => saveCfg({ spokojny: e.target.checked });
+      $("#cfg-kos").onchange = e => saveCfg({ kosmos: e.target.checked });
       $("#cfg-pay").onchange = e => { const v = Math.round(+e.target.value); saveCfg({ dzien_wyplaty: v >= 1 && v <= 31 ? v : null }); };
       $("#cfg-wpl").onchange = e => { const v = +e.target.value || 5000; try { localStorage.removeItem("portfel-wplata"); } catch (err) {} saveCfg({ wplata: v }); };
     };
