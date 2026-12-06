@@ -425,7 +425,8 @@ html.kosmos .nx-chart path:last-child { filter: drop-shadow(0 0 5px rgba(255, 25
 html.kosmos :is(.fab, .sideadd, .btn:not(.ghost)) { box-shadow: 0 0 22px rgba(255, 59, 63, .45); }
 html.kosmos nav.tabbar button[aria-selected="true"] svg { filter: drop-shadow(0 0 6px rgba(255, 59, 63, .75)); }
 html.kosmos :is(.nx-prog > i, .progress > div) { box-shadow: 0 0 12px rgba(255, 59, 63, .55); }
-html.kosmos .subnav { background: rgba(7, 6, 11, .55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+html.kosmos .subnav { background: transparent; }
+html.kosmos .chip { background: rgba(19, 17, 24, .6); border-color: rgba(255, 255, 255, .09); }
 html.kosmos .subnav button:not([aria-selected="true"]) { background: rgba(19, 17, 24, .6); border-color: rgba(255, 255, 255, .09); }
 .sky { display: none; }
 html.kosmos .sky { display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
@@ -502,8 +503,8 @@ html.kosmos .sky { display: block; position: fixed; inset: 0; z-index: -1; point
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=2026-12-06-7"></script>
-<script src="backend.js?v=2026-12-06-7"></script>
+<script src="config.js?v=2026-12-06-8"></script>
+<script src="backend.js?v=2026-12-06-8"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>
 (() => {
