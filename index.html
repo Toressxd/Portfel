@@ -322,12 +322,23 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
 .nx-why { margin: 0; font-size: 0.88rem; color: var(--muted); }
 .nx-why b { color: var(--ink); }
 .nx-why b.up { color: var(--up); } .nx-why b.down { color: var(--down); }
-.nx-stack { display: flex; height: 8px; border-radius: 99px; overflow: hidden; gap: 2px; }
-.nx-stack i { display: block; height: 100%; min-width: 3px; }
-.nx-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.82rem; color: var(--muted); }
-.nx-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.nx-legend .nx-num { color: var(--ink); font-weight: 700; }
-.nx-legend b { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+/* composition ring */
+.nx-donut-box { display: grid; grid-template-columns: 150px 1fr; gap: 16px; align-items: center; }
+.nx-donut { position: relative; width: 150px; height: 150px; }
+.nx-donut svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.nx-donut circle { transition: stroke-width .15s, opacity .15s; }
+.nx-donut .nx-in { position: absolute; inset: 22px; display: grid; place-content: center; text-align: center; gap: 2px; }
+.nx-donut .nx-in strong { font-size: 1.05rem; font-weight: 800; }
+.nx-rows { display: grid; gap: 2px; min-width: 0; }
+.nx-li { display: grid; grid-template-columns: 10px 1fr auto; gap: 2px 10px; align-items: center; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 7px 6px; border-radius: 10px; cursor: pointer; min-width: 0; }
+.nx-li:hover, .nx-li[aria-pressed="true"] { background: var(--bg); }
+.nx-li b { width: 10px; height: 10px; border-radius: 3px; grid-row: span 2; }
+.nx-li-t { grid-row: span 2; }
+.nx-li-t { font-size: 0.88rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nx-li-t small { display: block; font-size: 0.72rem; color: var(--muted); }
+.nx-li > .nx-num { font-weight: 800; font-size: 0.95rem; }
+.nx-li-v { grid-column: 3; font-size: 0.74rem; color: var(--muted); text-align: right; font-weight: 600 !important; }
+@container nx (max-width: 400px) { .nx-donut-box { grid-template-columns: 1fr; justify-items: center; } .nx-rows { width: 100%; } }
 
 
 /* score */
@@ -361,6 +372,9 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
 /* wide block (computer): wealth on the left, score on the right */
 @container nx (min-width: 760px) {
   .nx-top { grid-template-columns: 1.25fr 1fr; align-items: stretch; }
+  .nx-top .nx-score { grid-column: 1 / -1; grid-template-columns: minmax(280px, 1fr) 2fr; align-items: center; column-gap: 28px; }
+  .nx-top .nx-score .nx-metrics { grid-template-columns: repeat(3, 1fr); }
+  .nx-top .nx-score > :nth-child(n+3) { grid-column: 1 / -1; }
 }
 /* on the computer the Start screen is two columns: the new top spans both */
 @media (min-width: 1024px) { #v-start > div > .nx-wrap { column-span: all; } }
@@ -450,8 +464,8 @@ html.kosmos :is(.nx-prog > i, .progress > div) { box-shadow: 0 0 12px rgba(255, 
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=2026-12-06-1"></script>
-<script src="backend.js?v=2026-12-06-1"></script>
+<script src="config.js?v=2026-12-06-2"></script>
+<script src="backend.js?v=2026-12-06-2"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>
 (() => {
@@ -1028,7 +1042,8 @@ html.kosmos :is(.nx-prog > i, .progress > div) { box-shadow: 0 0 12px rgba(255, 
     const today = () => local(new Date());
     const clamp = (x, a = 0, b = 100) => Math.max(a, Math.min(b, x));
     const MIES = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];
-    let range = "1M", stage = "etap", open = null;
+    let range = "1M", stage = "etap", open = null, comp = "majatek", pick = null;
+    try { comp = localStorage.getItem("nku-sklad") || "majatek"; } catch (e) {}
     try { range = localStorage.getItem("nku-nowy-zakres") || "1M"; } catch (e) {}
 
     const isSell = t => String(t.typ || "").startsWith("sprz");
@@ -1135,7 +1150,25 @@ html.kosmos :is(.nx-prog > i, .progress > div) { box-shadow: 0 0 12px rgba(255, 
       const pf = portfolio(), W = wealth(pf), m = today().slice(0, 7), M = month(m), B = budgetFor(), SC = score(pf, W, M, B);
       return { pf, W, m, M, B, SC };
     }
-    // top: wealth with the chart and its composition, quick actions, the score
+    // what the wealth is made of, as a ring (like the broker's app): the whole wealth or the funds alone
+    const RING = ["var(--red)", "#ff8f4d", "var(--warn)", "var(--up)", "#4fc3d9", "#8f97ff", "#d17bd8", "var(--muted)"];
+    function skladCard(pf, W) {
+      const name = fundIndex().name;
+      const items = comp === "fundusze"
+        ? [...pf.list].sort((a, b) => b.v - a.v).map((p, i) => [name[p.isin] || p.isin, p.v, RING[i % RING.length], (p.konta.IKE ? "IKE" : p.konta.IKZE ? "IKZE" : "zwykłe konto")])
+        : [["ETF-y", W.etf - pf.ike, RING[0], "zwykłe konto"], ["ETF-y na IKE", pf.ike, RING[2], "bez podatku Belki"], ["Obligacje", W.obl, RING[3], "z odsetkami"], ["Poduszka", W.pod, "var(--muted)", "gotówka"]].filter(x => x[1] > 0.5);
+      const total = items.reduce((s, x) => s + x[1], 0) || 1, sel = items[pick] ? pick : null;
+      const R = 40, C = 2 * Math.PI * R, gap = items.length > 1 ? 1.2 : 0;
+      let at = 0;
+      const arcs = items.map(([, v, c], i) => { const len = v / total * C, a = `<circle cx="50" cy="50" r="${R}" fill="none" stroke="${c}" stroke-width="${sel === i ? 15 : 12}" stroke-dasharray="${Math.max(0, len - gap)} ${C}" stroke-dashoffset="${-at}" opacity="${sel == null || sel === i ? 1 : .3}" data-nx-pick="${i}" style="cursor:pointer"/>`; at += len; return a; }).join("");
+      const mid = sel == null ? [comp === "fundusze" ? "fundusze" : "majątek", zl(total)] : [items[sel][0], nf(items[sel][1] / total * 100, 1) + "%"];
+      return `<section class="nx-card nx-sklad" aria-label="Skład">
+        <header><h2>Skład</h2><div class="nx-seg" style="padding:3px" role="group" aria-label="Widok">${[["majatek", "Majątek"], ["fundusze", "Fundusze"]].map(([v, l]) => `<button type="button" data-nx-comp="${v}" aria-pressed="${comp === v}" style="padding:5px 12px">${l}</button>`).join("")}</div></header>
+        <div class="nx-donut-box"><div class="nx-donut"><svg viewBox="0 0 100 100" role="img" aria-label="Udziały">${arcs}</svg><div class="nx-in"><span class="nx-label"${sel == null ? "" : ' style="text-transform:none;letter-spacing:0;font-size:.72rem"'}>${esc(mid[0].length > 22 ? mid[0].slice(0, 21) + "…" : mid[0])}</span><strong class="nx-num">${mid[1]}</strong></div></div>
+          <div class="nx-rows">${items.map(([l, v, c, sub], i) => `<button type="button" class="nx-li" data-nx-pick="${i}" aria-pressed="${sel === i}"><b style="background:${c}"></b><span class="nx-li-t">${esc(l)}<small>${esc(sub)}</small></span><span class="nx-num">${nf(v / total * 100, 0)}%</span><span class="nx-num nx-li-v">${zl(v)}</span></button>`).join("")}</div></div>
+      </section>`;
+    }
+    // top: wealth with the chart, the composition ring, the score
     function top() {
       const { pf, W, SC } = data();
       const h = hist().map(p => ({ data: p.data, v: +p.majatek || 0, wpl: +p.wplacono || 0 })).filter(p => p.v > 0);
@@ -1144,7 +1177,6 @@ html.kosmos :is(.nx-prog > i, .progress > div) { box-shadow: 0 0 12px rgba(255, 
       const from = local(new Date(Date.now() - days * 86400000)), pts = h.filter(p => p.data >= from);
       const base = pts[0], ch = base ? W.now - base.v : null, chP = base?.v ? ch / base.v * 100 : null;
       const wplCh = base ? (pts[pts.length - 1].wpl - base.wpl) : 0;
-      const parts = [["ETF-y", W.etf - pf.ike, "var(--red)"], ["IKE", pf.ike, "var(--warn)"], ["Obligacje", W.obl, "var(--up)"], ["Poduszka", W.pod, "var(--muted)"]].filter(x => x[1] > 0.5);
       const n = streak();
       return `<div class="nx-wrap"><div class="nx nx-top">
         <section class="nx-card nx-hero" aria-label="Majątek">
@@ -1153,9 +1185,8 @@ html.kosmos :is(.nx-prog > i, .progress > div) { box-shadow: 0 0 12px rgba(255, 
           ${chart(pts)}
           <div class="nx-seg" role="group" aria-label="Okres">${["1T", "1M", "3M", "1R", "Maks"].map(r => `<button type="button" data-nx-range="${r}" aria-pressed="${r === range}">${r}</button>`).join("")}</div>
           ${ch != null ? `<p class="nx-why">Z tego <b class="nx-num">${szl(wplCh)}</b> to Twoje wpłaty, a <b class="nx-num ${ch - wplCh >= 0 ? "up" : "down"}">${szl(ch - wplCh)}</b> rynek i odsetki.</p>` : ""}
-          ${W.now ? `<div class="nx-stack" aria-hidden="true">${parts.map(([, v, c]) => `<i style="flex:${v};background:${c}"></i>`).join("")}</div>
-          <div class="nx-legend">${parts.map(([l, v, c]) => `<span><b style="background:${c}"></b>${l} <span class="nx-num">${nf(v / W.now * 100, 0)}%</span></span>`).join("")}</div>` : ""}
         </section>
+        ${W.now ? skladCard(pf, W) : ""}
         <section class="nx-card nx-score" aria-label="Wynik majątku">
           <div class="nx-scorebox"><div class="nx-ring">${ringSvg(SC.total, 96, 10)}<div class="nx-in"><span class="nx-num">${SC.total ?? "–"}</span></div></div>
             <div class="nx-verdict"><span class="nx-label">Wynik majątku · na 100</span><strong>${SC.total == null ? "Za mało danych" : SC.total >= 70 ? "Bardzo dobrze" : SC.total >= 40 ? "Dobrze, jest co poprawić" : "Sporo do poprawy"}</strong>
@@ -1194,6 +1225,8 @@ html.kosmos :is(.nx-prog > i, .progress > div) { box-shadow: 0 0 12px rgba(255, 
     // the controls only change the view: re-render the Start screen
     function bind(el, rerender) {
       el.querySelectorAll("[data-nx-range]").forEach(b => b.onclick = () => { range = b.dataset.nxRange; try { localStorage.setItem("nku-nowy-zakres", range); } catch (e) {} rerender(); });
+      el.querySelectorAll("[data-nx-comp]").forEach(b => b.onclick = () => { comp = b.dataset.nxComp; pick = null; try { localStorage.setItem("nku-sklad", comp); } catch (e) {} rerender(); });
+      el.querySelectorAll("[data-nx-pick]").forEach(b => b.onclick = () => { pick = pick === +b.dataset.nxPick ? null : +b.dataset.nxPick; rerender(); });
       el.querySelectorAll("[data-nx-m]").forEach(b => b.onclick = () => { open = open === b.dataset.nxM ? null : b.dataset.nxM; rerender(); });
     }
     return { top, bottom, bind };
