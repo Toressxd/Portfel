@@ -456,14 +456,15 @@ html.kosmos .sky { display: block; position: fixed; inset: 0; z-index: -1; point
 @keyframes in-launch { to { transform: rotate(90deg) translateY(-110vh); } }
 @keyframes in-up { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes in-out { to { opacity: 0; visibility: hidden; } }
-@media (prefers-reduced-motion: reduce) { html.kosmos body::after { animation: none; } html.kosmos::after, html.kosmos .sky, #intro { display: none; } }
+html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, html.noanim .sky, html.noanim #intro { display: none; }
 </style>
 
 <div id="intro" aria-hidden="true"><div class="intro-stage"><div class="intro-orbit"><div class="intro-ship"><svg viewBox="0 0 24 48"><path class="flame" d="M8.6 30h6.8c0 6-1.8 11-3.4 15-1.6-4-3.4-9-3.4-15z" fill="#ffb347"/><path d="M7.3 21 2 30.5V35l5.4-3.2zM16.7 21l5.3 9.5V35l-5.4-3.2z" fill="#d4151f"/><path d="M12 2c5.2 6 6.2 15 5 28H7C5.8 17 6.8 8 12 2z" fill="#f4f2f1"/><circle cx="12" cy="15" r="3.1" fill="#d4151f" stroke="#0b0b0b" stroke-width="1.2"/></svg></div></div>
   <svg class="intro-logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#d4151f"/><g transform="rotate(-90 32 32)" fill="none" stroke-width="9"><circle class="a1" cx="32" cy="32" r="17" stroke="#ffffff" stroke-dashoffset="-2"/><circle class="a2" cx="32" cy="32" r="17" stroke="#111111" stroke-dashoffset="-66"/></g></svg></div>
   <div class="intro-name">NKU</div></div>
 <script>(() => { const el = document.getElementById("intro"); let seen = false; try { seen = sessionStorage.getItem("nku-intro") === "1"; sessionStorage.setItem("nku-intro", "1"); } catch (e) {}
-  const done = () => el && el.remove(); if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
+  let off = false; try { off = JSON.parse(localStorage.getItem("portfel-ust") || "{}").animacje === false; } catch (e) {}
+  const done = () => el && el.remove(); if (seen || off) return done();
   el.addEventListener("click", done); setTimeout(done, 2700); })();</script>
 <div class="sky" aria-hidden="true"><i class="m1"></i><i class="m2"></i><i class="m3"></i><span class="ship"><svg viewBox="0 0 24 48"><path class="flame" d="M8.6 30h6.8c0 6-1.8 11-3.4 15-1.6-4-3.4-9-3.4-15z" fill="#ffb347"/><path d="M7.3 21 2 30.5V35l5.4-3.2zM16.7 21l5.3 9.5V35l-5.4-3.2z" fill="#d4151f"/><path d="M12 2c5.2 6 6.2 15 5 28H7C5.8 17 6.8 8 12 2z" fill="#f4f2f1"/><circle cx="12" cy="15" r="3.1" fill="#d4151f" stroke="#0b0b0b" stroke-width="1.2"/></svg></span></div>
 
@@ -503,8 +504,8 @@ html.kosmos .sky { display: block; position: fixed; inset: 0; z-index: -1; point
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=2026-12-06-8"></script>
-<script src="backend.js?v=2026-12-06-8"></script>
+<script src="config.js?v=2026-12-06-9"></script>
+<script src="backend.js?v=2026-12-06-9"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>
 (() => {
@@ -547,6 +548,7 @@ html.kosmos .sky { display: block; position: fixed; inset: 0; z-index: -1; point
     // the night sky only makes sense on a dark background
     const dark = CFG.motyw === "ciemny" || (CFG.motyw !== "jasny" && matchMedia("(prefers-color-scheme: dark)").matches);
     root.classList.toggle("kosmos", CFG.kosmos !== false && dark);
+    root.classList.toggle("noanim", CFG.animacje === false);
     $("#priv-btn").setAttribute("aria-pressed", String(!!CFG.prywatny));
     try { localStorage.setItem("portfel-ust", JSON.stringify(CFG)); } catch (e) {}
   }
@@ -2349,6 +2351,7 @@ ${JSON.stringify(data)}`;
         <div class="setrow"><span class="label">Ekran po otwarciu</span>${seg("ekran", [["start", "Start"], ["budzet", "Budżet"], ["ostatnia", "Ostatni"]], 3)}</div>
         <label class="switch" for="cfg-priv"><span><strong>Ukryj kwoty</strong><br><span class="note">Rozmywa liczby, np. w tramwaju. Szybki przełącznik: ikona oka u góry.</span></span><input type="checkbox" id="cfg-priv" ${CFG.prywatny ? "checked" : ""}></label>
         <label class="switch" for="cfg-kos"><span><strong>Tryb kosmiczny</strong><br><span class="note">Gwiazdy i poświata w ciemnym motywie, te same kolory. W jasnym motywie się nie włącza.</span></span><input type="checkbox" id="cfg-kos" ${CFG.kosmos !== false ? "checked" : ""}></label>
+        <label class="switch" for="cfg-anim"><span><strong>Animacje</strong><br><span class="note">Rakieta przy wejściu, spadające gwiazdy i przelatująca rakieta w tle.</span></span><input type="checkbox" id="cfg-anim" ${CFG.animacje !== false ? "checked" : ""}></label>
         <label class="switch" for="cfg-calm"><span><strong>Tryb spokojny</strong><br><span class="note">Chowa zmiany z ostatniego tygodnia. Przy horyzoncie 10 lat to i tak szum.</span></span><input type="checkbox" id="cfg-calm" ${CFG.spokojny ? "checked" : ""}></label>
         <div class="fgrid"><div class="field"><label for="cfg-wpl">Zwykła miesięczna wpłata na ETF-y (zł)</label><input id="cfg-wpl" type="number" min="0" step="100" inputmode="numeric" value="${esc(CFG.wplata)}"></div>
           <div class="field"><label for="cfg-pay">Dzień wypłaty (1–31)</label><input id="cfg-pay" type="number" min="1" max="31" step="1" inputmode="numeric" value="${esc(CFG.dzien_wyplaty || "")}" placeholder="np. 10"></div></div>
@@ -2381,6 +2384,7 @@ ${JSON.stringify(data)}`;
       $("#cfg-priv").onchange =e => saveCfg({ prywatny: e.target.checked });
       $("#cfg-calm").onchange = e => saveCfg({ spokojny: e.target.checked });
       $("#cfg-kos").onchange = e => saveCfg({ kosmos: e.target.checked });
+      $("#cfg-anim").onchange = e => saveCfg({ animacje: e.target.checked });
       $("#cfg-pay").onchange = e => { const v = Math.round(+e.target.value); saveCfg({ dzien_wyplaty: v >= 1 && v <= 31 ? v : null }); };
       $("#cfg-wpl").onchange = e => { const v = +e.target.value || 5000; try { localStorage.removeItem("portfel-wplata"); } catch (err) {} saveCfg({ wplata: v }); };
     };
