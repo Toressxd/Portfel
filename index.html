@@ -464,8 +464,8 @@ html.kosmos :is(.nx-prog > i, .progress > div) { box-shadow: 0 0 12px rgba(255, 
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=2026-12-06-4"></script>
-<script src="backend.js?v=2026-12-06-4"></script>
+<script src="config.js?v=2026-12-06-5"></script>
+<script src="backend.js?v=2026-12-06-5"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>
 (() => {
@@ -1452,7 +1452,7 @@ html.kosmos :is(.nx-prog > i, .progress > div) { box-shadow: 0 0 12px rgba(255, 
         ${S.canWrite ? `<div class="actions"><button class="btn" type="button" data-go="add:etf">Dodaj zakup lub sprzedaż</button><button class="go" type="button" data-go="portfel:historia">Popraw lub usuń transakcję</button></div>` : ""}
       </div>
       ${insideCard(c)}
-      ${c.roles.length ? `<div class="card"><header><h2>Plan ${esc(S.plan?.rdzen_satelity || "")}</h2><span class="note">czerwona kreska = cel</span></header><div class="roles">${c.roles.map(r => `<div class="role"><div class="row"><span>${esc(r.nazwa)}</span><span class="mono">${c.list.length ? nf(r.waga, 1) + "% / " : ""}${r.cel}%</span></div>${bar(c.list.length ? r.waga : 0, 100, r.cel, r.rola === "rdzen" ? "" : "red")}</div>`).join("")}</div>${S.canWrite ? `<div class="actions"><button class="btn ghost" type="button" data-go="plan">Zmień plan</button><span class="note">cel, podział, fundusze, tezy</span></div>` : ""}</div>` : ""}
+      ${c.roles.length ? `<div class="card"><header><h2>Plan ${esc([...c.roles].sort((x, y) => (!!S.plan.role[y.rola]?.rdzen - !!S.plan.role[x.rola]?.rdzen) || (y.cel - x.cel)).map(r => nf(r.cel, 0)).join("/"))}</h2><span class="note">czerwona kreska = cel</span></header><div class="roles">${c.roles.map(r => `<div class="role"><div class="row"><span>${esc(r.nazwa)}</span><span class="mono">${c.list.length ? nf(r.waga, 1) + "% / " : ""}${r.cel}%</span></div>${bar(c.list.length ? r.waga : 0, 100, r.cel, r.rola === "rdzen" ? "" : "red")}</div>`).join("")}</div>${S.canWrite ? `<div class="actions"><button class="btn ghost" type="button" data-go="plan">Zmień plan</button><span class="note">cel, podział, fundusze, tezy</span></div>` : ""}</div>` : ""}
       ${crisisCard(c)}
       <details class="more card"><summary>Rynek w tym tygodniu</summary>
         <div class="tablebox"><table><thead><tr><th>Fundusz</th><th class="n">Tydzień PLN</th><th class="n">Miesiąc PLN</th></tr></thead><tbody>${etf.map(([isin, p]) => `<tr data-fund="${esc(isin)}" style="cursor:pointer"><td>${esc(name[isin] || isin)}<div class="note">${c.list.some(x => x.isin === isin) ? "masz" : "w planie"} · ${esc(p.symbol)} · ${pct(p.tydz_proc, 2)} ${esc(p.waluta)}</div></td><td class="n ${cls(p.tydz_pln_proc)}">${pct(p.tydz_pln_proc, 2)}</td><td class="n ${cls(p.mies_pln_proc)}">${pct(p.mies_pln_proc, 2)}</td></tr>`).join("")}</tbody></table></div>
