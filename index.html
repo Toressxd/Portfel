@@ -315,6 +315,14 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
 .nx-delta .nx-pct { font-family: var(--f-display); font-weight: 800; font-size: 1.25rem; display: flex; align-items: center; gap: 4px; justify-content: flex-end; }
 .nx svg.nx-i18 { width: 18px; height: 18px; flex: none; }
 .nx-chart { width: 100%; height: 120px; display: block; }
+.nx-chartbox { position: relative; touch-action: pan-y; cursor: crosshair; }
+.nx-hi, .nx-lo { position: absolute; right: 0; font-size: 0.66rem; color: var(--muted); pointer-events: none; background: color-mix(in srgb, var(--surface) 70%, transparent); padding: 0 4px; border-radius: 4px; }
+.nx-hi { top: -2px; } .nx-lo { bottom: 2px; }
+.nx-axis { position: relative; height: 16px; margin-top: 2px; font-size: 0.68rem; color: var(--muted); }
+.nx-axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.nx-cur { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--muted); pointer-events: none; }
+.nx-dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; border: 2px solid var(--surface); pointer-events: none; }
+.nx-tip { position: absolute; top: -30px; transform: translateX(-50%); white-space: nowrap; font-size: 0.76rem; font-weight: 700; background: var(--ink); color: var(--bg); padding: 3px 8px; border-radius: 8px; pointer-events: none; z-index: 2; }
 .nx-chart-empty { height: 120px; display: grid; place-items: center; text-align: center; border: 1px dashed var(--line); border-radius: 14px; padding: 12px; }
 .nx-seg { display: flex; gap: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
 .nx-seg button { flex: 1; border: 0; background: none; padding: 7px 0; border-radius: 9px; font: 700 0.82rem var(--f-body); color: var(--muted); cursor: pointer; }
@@ -504,8 +512,8 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=2026-12-11-1"></script>
-<script src="backend.js?v=2026-12-11-1"></script>
+<script src="config.js?v=2026-12-11-2"></script>
+<script src="backend.js?v=2026-12-11-2"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>
 (() => {
@@ -1174,16 +1182,34 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
       return { parts, total: known.length ? Math.round(known.reduce((s, p) => s + p.v, 0) / known.length) : null };
     }
     const tone = v => v == null ? "var(--line)" : v >= 70 ? "var(--up)" : v >= 40 ? "var(--warn)" : "var(--down)";
-    function chart(points) {
+    // time labels under the chart: days for a week, weeks for a month, months for longer ranges
+    const MSC = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"], DNI = ["nd", "pn", "wt", "śr", "cz", "pt", "sb"];
+    function ticks(x0, x1) {
+      const span = (x1 - x0) / 86400000, out = [], d = new Date(x0); d.setHours(12, 0, 0, 0);
+      const push = (t, l) => { const f = (t - x0) / (x1 - x0); if (f > 0.04 && f < 0.96) out.push([f, l]); };
+      if (span <= 10) for (; d.getTime() <= x1; d.setDate(d.getDate() + 1)) push(d.getTime(), DNI[d.getDay()]);
+      else if (span <= 45) { while (d.getDay() !== 1) d.setDate(d.getDate() + 1); for (; d.getTime() <= x1; d.setDate(d.getDate() + 7)) push(d.getTime(), d.getDate() + "." + String(d.getMonth() + 1).padStart(2, "0")); }
+      else if (span <= 500) { d.setDate(1); d.setMonth(d.getMonth() + 1); const step = span > 400 ? 2 : 1; for (; d.getTime() <= x1; d.setMonth(d.getMonth() + step)) push(d.getTime(), MSC[d.getMonth()]); }
+      else { d.setMonth(0, 1); d.setFullYear(d.getFullYear() + 1); for (; d.getTime() <= x1; d.setFullYear(d.getFullYear() + 1)) push(d.getTime(), String(d.getFullYear())); }
+      return out;
+    }
+    function chart(points, fromDay) {
       if (points.length < 2) return `<div class="nx-chart-empty"><p class="note">Za mało historii na wykres w tym okresie.<br>Punkty dopisują się same przy każdej aktualizacji kursów.</p></div>`;
       const W = 600, H = 150, pad = 6, xs = points.map(p => new Date(p.data + "T12:00:00").getTime()), ys = points.map(p => p.v);
-      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), dy = (y1 - y0) || 1;
+      const x0 = Math.min(fromDay ? new Date(fromDay + "T12:00:00").getTime() : Infinity, ...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), dy = (y1 - y0) || 1;
       const X = x => (x1 === x0 ? W / 2 : (x - x0) / (x1 - x0) * W), Y = y => pad + (1 - (y - y0) / dy) * (H - 2 * pad - 10);
       const d = points.map((p, i) => `${i ? "L" : "M"}${X(xs[i]).toFixed(1)},${Y(p.v).toFixed(1)}`).join(" ");
       const col = ys[ys.length - 1] >= ys[0] ? "var(--up)" : "var(--down)";
-      return `<svg class="nx-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Majątek w czasie">
+      const tk = ticks(x0, x1), first = X(xs[0]);
+      const pts = points.map((p, i) => [+(X(xs[i]) / W).toFixed(4), +(Y(p.v) / H).toFixed(4), p.data, Math.round(p.v)]);
+      return `<div class="nx-chartbox" data-pts='${JSON.stringify(pts)}' data-col="${col}">
+        <svg class="nx-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Majątek w czasie">
         <defs><linearGradient id="nx-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
-        <path d="${d} L${W},${H} L0,${H} Z" fill="url(#nx-g)"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+        ${tk.map(([f]) => `<line x1="${(f * W).toFixed(1)}" x2="${(f * W).toFixed(1)}" y1="0" y2="${H}" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>`).join("")}
+        <path d="${d} L${X(xs[xs.length - 1]).toFixed(1)},${H} L${first.toFixed(1)},${H} Z" fill="url(#nx-g)"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
+        <span class="nx-hi nx-num">${zl(y1)}</span><span class="nx-lo nx-num">${zl(y0)}</span>
+        <i class="nx-cur" hidden></i><b class="nx-dot" hidden></b><span class="nx-tip nx-num" hidden></span></div>
+        <div class="nx-axis" aria-hidden="true">${tk.map(([f, l]) => `<span style="left:${(f * 100).toFixed(2)}%">${l}</span>`).join("")}</div>`;
     }
     const ringSvg = (v, size = 132, w = 12) => { const r = (size - w) / 2, c = 2 * Math.PI * r; return `<svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${w}"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${tone(v)}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${c * clamp(v || 0) / 100} ${c}"/></svg>`; };
     const ARROW = up => `<svg class="nx-i18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">${up ? '<path d="M7 17 17 7M9 7h8v8"/>' : '<path d="M7 7l10 10M17 9v8H9"/>'}</svg>`;
@@ -1227,7 +1253,7 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
         <section class="nx-card nx-hero" aria-label="Majątek">
           <div class="nx-row"><div><span class="nx-label">Twój majątek</span><div class="nx-big nx-num">${nf(W.now)}<small>zł</small></div></div>
             ${ch != null ? `<div class="nx-delta ${ch >= 0 ? "up" : "down"}"><span class="nx-pct">${ARROW(ch >= 0)}${pct(chP, 2)}</span><span class="nx-num">${szl(ch)}</span></div>` : ""}</div>
-          ${chart(pts)}
+          ${chart(pts, range === "Maks" ? null : from)}
           <div class="nx-seg" role="group" aria-label="Okres">${["1T", "1M", "3M", "1R", "Maks"].map(r => `<button type="button" data-nx-range="${r}" aria-pressed="${r === range}">${r}</button>`).join("")}</div>
           ${ch != null ? `<p class="nx-why">Z tego <b class="nx-num">${szl(wplCh)}</b> to Twoje wpłaty, a <b class="nx-num ${ch - wplCh >= 0 ? "up" : "down"}">${szl(ch - wplCh)}</b> rynek i odsetki.</p>` : ""}
         </section>
@@ -1269,6 +1295,15 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
     }
     // the controls only change the view: re-render the Start screen
     function bind(el, rerender) {
+      el.querySelectorAll(".nx-chartbox").forEach(box => {
+        const pts = JSON.parse(box.dataset.pts || "[]"), cur = box.querySelector(".nx-cur"), dot = box.querySelector(".nx-dot"), tip = box.querySelector(".nx-tip");
+        const show = e => { const r = box.getBoundingClientRect(), f = (e.clientX - r.left) / r.width; let best = pts[0]; for (const p of pts) if (Math.abs(p[0] - f) < Math.abs(best[0] - f)) best = p;
+          const [fx, fy, dd, v] = best, left = fx * 100 + "%"; cur.style.left = dot.style.left = left; dot.style.top = fy * 100 + "%"; dot.style.background = box.dataset.col;
+          tip.style.left = Math.min(Math.max(fx * 100, 14), 86) + "%"; tip.textContent = `${+dd.slice(8)}.${dd.slice(5, 7)} · ${zl(v)}`; cur.hidden = dot.hidden = tip.hidden = false; };
+        const hide = () => { cur.hidden = dot.hidden = tip.hidden = true; };
+        box.addEventListener("pointerdown", show); box.addEventListener("pointermove", e => { if (e.pointerType === "mouse" || e.buttons) show(e); });
+        box.addEventListener("pointerleave", hide); box.addEventListener("pointerup", e => { if (e.pointerType !== "mouse") setTimeout(hide, 1500); });
+      });
       el.querySelectorAll("[data-nx-range]").forEach(b => b.onclick = () => { range = b.dataset.nxRange; try { localStorage.setItem("nku-nowy-zakres", range); } catch (e) {} rerender(); });
       el.querySelectorAll("[data-nx-comp]").forEach(b => b.onclick = () => { comp = b.dataset.nxComp; pick = null; try { localStorage.setItem("nku-sklad", comp); } catch (e) {} rerender(); });
       el.querySelectorAll("[data-nx-pick]").forEach(b => b.onclick = () => { pick = pick === +b.dataset.nxPick ? null : +b.dataset.nxPick; rerender(); });
