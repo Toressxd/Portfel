@@ -504,8 +504,8 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=2026-12-06-9"></script>
-<script src="backend.js?v=2026-12-06-9"></script>
+<script src="config.js?v=2026-12-11-1"></script>
+<script src="backend.js?v=2026-12-11-1"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>
 (() => {
@@ -701,7 +701,9 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
   const bondNominal = o => (+o.liczba || 0) * 100;
   // first-year interest accrues daily at the fixed rate; later years follow inflation, so only the nominal is shown
   const bondNow = o => { if (!o.zakup || !+o.liczba) return null; const days = (Date.now() - new Date(o.zakup + "T12:00:00")) / 86400000; return days >= 0 && days < 365 ? bondNominal(o) * (1 + (+o.opr1 || 0) / 100 * days / 365) : null; };
-  const bondNext = o => { if (!o.zakup) return ""; for (let n = 1; n <= 4; n++) { const a = addYears(o.zakup, n); if (a >= today()) return a; } return ""; };
+  const bondYears = o => ({ EDO: 10, ROS: 6, ROD: 12, TOS: 3, COI: 4 })[String(o.seria || "").slice(0, 3).toUpperCase()] || 4;
+  const bondPaysYearly = o => !/^(EDO|ROS|ROD|TOS)/i.test(o.seria || "");
+  const bondNext = o => { if (!o.zakup || !bondPaysYearly(o)) return ""; for (let n = 1; n <= bondYears(o); n++) { const a = addYears(o.zakup, n); if (a >= today()) return a; } return ""; };
   const bondsValue = () => bondList().reduce((s, o) => s + (bondNow(o) ?? bondNominal(o)), 0);
 
   /* ---------- budget ---------- */
@@ -1621,11 +1623,11 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
         <div class="fgrid"><div class="field"><label for="l-ike">Wpłacone na IKE w ${esc(rok)}</label><input id="l-ike" type="number" min="0" step="10" inputmode="numeric" value="${esc(lim.ike_wplacone ?? "")}"></div><div class="field"><label for="l-ikze">Wpłacone na IKZE w ${esc(rok)}</label><input id="l-ikze" type="number" min="0" step="10" inputmode="numeric" value="${esc(lim.ikze_wplacone ?? "")}"></div></div>
       </div>
       <div class="card"><header><h2>Obligacje${tip("obligacje")}</h2><span class="note">${zl(obl.reduce((s, o) => s + bondNominal(o), 0))} nominalnie · ${zl(bondsValue(), 2)} z odsetkami</span></header>
-        <div class="list">${obl.map(o => `<div class="item"><div class="t">${esc(o.seria || "Obligacje")} · ${esc(o.liczba)} szt.</div><div class="a">${zl(bondNow(o) ?? bondNominal(o), 2)}</div><div class="s">zakup ${esc(o.zakup || "–")} · wykup ${o.zakup ? esc(addYears(o.zakup, 4)) : "–"} · ${esc(o.opr1)}% w 1. roku, potem inflacja + ${esc(o.marza)}%${o.uwaga ? "<br>" + esc(o.uwaga) : ""}</div><div class="s" style="text-align:right">odsetki ${esc(bondNext(o) || "–")}</div></div>`).join("") || '<p class="note">Brak obligacji.</p>'}</div>
+        <div class="list">${obl.map(o => `<div class="item"><div class="t">${esc(o.seria || "Obligacje")} · ${esc(o.liczba)} szt.</div><div class="a">${zl(bondNow(o) ?? bondNominal(o), 2)}</div><div class="s">zakup ${esc(o.zakup || "–")} · wykup ${o.zakup ? esc(addYears(o.zakup, bondYears(o))) : "–"} · ${esc(o.opr1)}% w 1. roku, potem inflacja + ${esc(o.marza)}%${o.uwaga ? "<br>" + esc(o.uwaga) : ""}</div><div class="s" style="text-align:right">${bondPaysYearly(o) ? `odsetki ${esc(bondNext(o) || "–")}` : "odsetki dopisywane, wypłata na końcu"}</div></div>`).join("") || '<p class="note">Brak obligacji.</p>'}</div>
         <details class="more"><summary>Edytuj obligacje</summary>
           <div style="display:grid;gap:14px">${obl.map((o, i) => `<div class="fgrid"><div class="field"><label for="o-s-${i}">Seria</label><input id="o-s-${i}" value="${esc(o.seria)}" placeholder="COI1129"></div><div class="field"><label for="o-d-${i}">Data zakupu</label><input id="o-d-${i}" type="date" value="${esc(o.zakup)}"></div><div class="field"><label for="o-l-${i}">Sztuk</label><input id="o-l-${i}" type="number" min="0" step="1" value="${esc(o.liczba)}"></div><div class="field"><label for="o-r-${i}">Opr. 1. rok %</label><input id="o-r-${i}" type="number" min="0" step="0.01" value="${esc(o.opr1)}"></div><div class="field"><label for="o-m-${i}">Marża %</label><input id="o-m-${i}" type="number" min="0" step="0.01" value="${esc(o.marza)}"></div><div><button class="link" type="button" data-orm="${i}">Usuń</button></div></div>`).join("")}
           <div class="actions"><button class="btn ghost" type="button" id="o-add">Dodaj serię</button></div></div>
-          <p class="note">COI: 100 zł za sztukę, odsetki co rok w rocznicę zakupu. Seria to miesiąc i rok wykupu (COI1129 = listopad 2029).</p></details>
+          <p class="note">COI: 100 zł za sztukę, odsetki co rok w rocznicę zakupu. EDO: 10 lat, odsetki dopisują się co rok i są wypłacane razem z kapitałem. Seria to miesiąc i rok wykupu (COI1129 = listopad 2029, EDO1236 = grudzień 2036).</p></details>
       </div>
       ${S.canWrite ? `<div class="actions"><button class="btn" type="button" id="c-save">Zapisz cele</button><span class="note" id="c-msg" role="status"></span></div>` : ""}
     </div>`;
@@ -1634,7 +1636,7 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
       oszczednosci: goalsRaw.map((g, i) => ({ nazwa: $("#g-n-" + i).value.trim(), kwota: +$("#g-k-" + i).value || 0, zebrane: +$("#g-z-" + i).value || 0, termin: $("#g-t-" + i).value || "", zrodlo: $("#g-s-" + i).value || "" })),
       poduszka: { cel: +$("#p-cel").value || 0, zebrane: +$("#p-zeb").value || 0 },
       limity: { ...lim, ike: +($("#l-ikel")?.value ?? lim.ike) || 0, ikze: +($("#l-ikzel")?.value ?? lim.ikze) || 0, ike_wplacone: +$("#l-ike").value || 0, ikze_wplacone: +$("#l-ikze").value || 0 },
-      obligacje: obl.map((o, i) => { const liczba = +$("#o-l-" + i).value || 0, zakup = $("#o-d-" + i).value || ""; return { seria: $("#o-s-" + i).value.trim().toUpperCase(), zakup, liczba, kwota: liczba * 100, opr1: +$("#o-r-" + i).value || 0, marza: +$("#o-m-" + i).value || 0, wykup: zakup ? addYears(zakup, 4) : "", uwaga: o.uwaga }; })
+      obligacje: obl.map((o, i) => { const liczba = +$("#o-l-" + i).value || 0, zakup = $("#o-d-" + i).value || ""; return { seria: $("#o-s-" + i).value.trim().toUpperCase(), zakup, liczba, kwota: liczba * 100, opr1: +$("#o-r-" + i).value || 0, marza: +$("#o-m-" + i).value || 0, wykup: zakup ? addYears(zakup, bondYears({ seria: $("#o-s-" + i).value })) : "", uwaga: o.uwaga }; })
     });
     $("#g-add").onclick = () => { S.cele = collect(); S.cele.oszczednosci.push({ nazwa: "", kwota: "", zebrane: "", termin: "", zrodlo: "" }); renderCele(); $("#g-add").closest("details").open = true; };
     el.querySelectorAll("[data-grm]").forEach(b => b.addEventListener("click", () => { S.cele = collect(); S.cele.oszczednosci.splice(+b.dataset.grm, 1); renderCele(); $("#g-add").closest("details").open = true; }));
