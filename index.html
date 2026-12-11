@@ -84,7 +84,7 @@ nav.tabbar button[role=tab] svg { width: 22px; height: 22px; }
 nav.tabbar button[aria-selected="true"] { color: var(--red); }
 
 /* cards and blocks */
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
 .card > header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
 .hero { padding: 6px 0 2px; display: grid; gap: 6px; }
 .hero .big { font-family: var(--f-display); font-weight: 800; font-size: clamp(2.2rem, 9vw, 3rem); letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -116,7 +116,7 @@ button.go { background: none; border: 0; color: var(--red); font: 600 0.86rem va
 .progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
 .progress > div { height: 100%; background: var(--red); border-radius: 3px; }
 ol.steps { list-style: none; margin: 0; padding: 0; display: grid; }
-ol.steps li { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+ol.steps li { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
 ol.steps li:first-child { border-top: 0; }
 ol.steps input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--red); margin: 0; }
 ol.steps li.done span { color: var(--muted); text-decoration: line-through; }
@@ -295,13 +295,13 @@ button.listen[aria-pressed="true"] { border-color: var(--red); color: var(--red)
 @media (min-width: 1500px) { .wrap { max-width: 1400px; } }
 /* Start: wskaźniki na górze ekranu; klasy z prefiksem nx-, żeby nie mieszać się ze starym CSS.
    Układ zależy od szerokości samego bloku (container queries), a nie okna, bo na komputerze Start ma kolumny. */
-.nx { display: grid; gap: 14px; min-width: 0; }
+.nx { display: grid; gap: 12px; min-width: 0; }
 .nx-wrap { container: nx / inline-size; min-width: 0; }
 .nx-num { font-family: var(--f-display); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 html.priv .nx-num { filter: blur(7px); user-select: none; }
 .nx-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
 .nx-ink { color: var(--ink); }
-.nx-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 12px; min-width: 0; align-content: start; }
+.nx-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: grid; gap: 10px; min-width: 0; align-content: start; }
 .nx-card > header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .nx-card h2 { font-size: 1.05rem; }
 .nx-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
@@ -346,7 +346,7 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
 .nx-li-t small { display: block; font-size: 0.72rem; color: var(--muted); }
 .nx-li > .nx-num { font-weight: 800; font-size: 0.95rem; }
 .nx-li-v { grid-column: 3; font-size: 0.74rem; color: var(--muted); text-align: right; font-weight: 600 !important; }
-@container nx (max-width: 400px) { .nx-donut-box { grid-template-columns: 1fr; justify-items: center; } .nx-rows { width: 100%; } }
+@container nx (max-width: 400px) { .nx-donut-box { grid-template-columns: 108px 1fr; gap: 10px; } .nx-donut { width: 108px; height: 108px; } .nx-donut .nx-in { inset: 15px; } .nx-donut .nx-in strong { font-size: .82rem; } .nx-donut .nx-label { font-size: .6rem; } .nx-li { padding: 5px 4px; gap: 1px 8px; } .nx-li { grid-template-columns: 9px minmax(0, 1fr) auto auto; padding: 6px 2px; } .nx-li b { grid-row: auto; width: 9px; height: 9px; } .nx-li-t { font-size: .82rem; grid-row: auto; } .nx-li-t small { display: none; } .nx-li > .nx-num { font-size: .82rem; } .nx-li-v { grid-column: 4; font-size: .72rem; min-width: 52px; } .nx-rows { gap: 0; } }
 
 
 /* score */
@@ -362,7 +362,7 @@ html.priv .nx-num { filter: blur(7px); user-select: none; }
 .nx-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
 .nx-score { container: nxs / inline-size; }
 @container nxs (max-width: 360px) { .nx-metric .nx-t { font-size: 0.8rem; } .nx-metrics { gap: 4px 8px; } }
-.nx-metric { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 4px 8px; text-align: left; border: 0; border-radius: 10px; background: none; padding: 7px 4px; cursor: pointer; font: inherit; color: inherit; min-width: 0; }
+.nx-metric { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 4px 8px; text-align: left; border: 0; border-radius: 10px; background: none; padding: 4px; cursor: pointer; font: inherit; color: inherit; min-width: 0; }
 .nx-metric:hover, .nx-metric[aria-expanded="true"] { background: var(--bg); }
 .nx-metric .nx-t { font-size: 0.85rem; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nx-metric .nx-v { font-size: 1.05rem; font-weight: 800; }
@@ -512,8 +512,8 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=2026-12-11-2"></script>
-<script src="backend.js?v=2026-12-11-2"></script>
+<script src="config.js?v=2026-12-11-3"></script>
+<script src="backend.js?v=2026-12-11-3"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>
 (() => {
@@ -1227,7 +1227,7 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
       const skip = new Set(S.plan?.nie_dokupujemy || []);
       const items = comp === "fundusze"
         ? pf.list.filter(p => Object.keys(p.konta).some(k => k !== "IKE" && k !== "IKZE")).sort((a, b) => b.v - a.v).map((p, i) => [(name[p.isin] || p.isin).replace(/ \((stara pozycja|IKE)[^)]*\)/, ""), p.v, RING[i % RING.length], skip.has(p.isin) ? "poza planem, do sprzedaży" : S.plan?.role?.[p.rola]?.cel != null ? `w planie: cel ${nf(+S.plan.role[p.rola].cel, 0)}%` : "zwykłe konto"])
-        : [["ETF-y", W.etf - pf.ike, RING[0], "zwykłe konto"], ["ETF-y na IKE", pf.ike, RING[2], "bez podatku Belki"], ["Obligacje", W.obl, RING[3], "z odsetkami"], ["Poduszka", W.pod, "var(--muted)", "gotówka"]].filter(x => x[1] > 0.5);
+        : [["ETF-y", W.etf - pf.ike, RING[0], "zwykłe konto"], ["IKE", pf.ike, RING[2], "ETF-y bez podatku Belki"], ["Obligacje", W.obl, RING[3], "z odsetkami"], ["Poduszka", W.pod, "var(--muted)", "gotówka"]].filter(x => x[1] > 0.5);
       const total = items.reduce((s, x) => s + x[1], 0) || 1, sel = items[pick] ? pick : null;
       const R = 40, C = 2 * Math.PI * R, gap = items.length > 1 ? 1.2 : 0;
       let at = 0;
@@ -1322,7 +1322,9 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
     return `<div class="card">
       <header><h2>Dziś, ${esc(new Date().toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long" }))}</h2><span class="note">${main.length ? `${main.length} do zrobienia · ` : ""}${n} z ${items.length}</span></header>
       ${main.length ? `<ul class="checks">${main.map(li).join("")}</ul>` : ""}
-      <ol class="steps" id="day-steps">${items.map(s => { const dn = dayDone(s); return `<li class="${dn ? "done" : ""}"><input type="checkbox" id="dz-${s.id}" ${dn ? "checked" : ""} ${S.canWrite && db ? "" : "disabled"} aria-label="${esc(s.t)}"><span>${esc(s.t)}</span>${s.lesson ? `<button class="go" type="button" data-lesson="${s.lesson}">Czytaj</button>` : s.tip ? `<button class="go" type="button" data-tip="${s.tip}">Czytaj</button>` : `<button class="go" type="button" data-go="${s.go}" data-day="${s.id}">${s.go.startsWith("add") ? "Dodaj" : "Otwórz"}</button>`}</li>`; }).join("")}</ol>
+      ${(() => { const step = s => { const dn = dayDone(s); return `<li class="${dn ? "done" : ""}"><input type="checkbox" id="dz-${s.id}" ${dn ? "checked" : ""} ${S.canWrite && db ? "" : "disabled"} aria-label="${esc(s.t)}"><span>${esc(s.t)}</span>${s.lesson ? `<button class="go" type="button" data-lesson="${s.lesson}">Czytaj</button>` : s.tip ? `<button class="go" type="button" data-tip="${s.tip}">Czytaj</button>` : `<button class="go" type="button" data-go="${s.go}" data-day="${s.id}">${s.go.startsWith("add") ? "Dodaj" : "Otwórz"}</button>`}</li>`; };
+        const todo = items.filter(x => !dayDone(x)), done = items.filter(dayDone);
+        return `${todo.length ? `<ol class="steps day-steps">${todo.map(step).join("")}</ol>` : ""}${done.length ? `<details class="more"><summary>Zrobione dziś <span class="note mono">${done.length}</span></summary><ol class="steps day-steps">${done.map(step).join("")}</ol></details>` : ""}`; })()}
       ${fresh ? `<details class="more"><summary>Prasówka w skrócie <span class="note mono">${esc(d.data)}</span></summary><div class="md">${md(d.podsumowanie || d.tresc)}</div><div class="actions">${listenAllBtn()}<button class="go" type="button" data-go="raporty:raporty">Cały raport</button></div></details>` : ""}
       ${rest.length ? `<details class="more"><summary>Do wiadomości (${rest.length})</summary><ul class="checks">${rest.map(li).join("")}</ul></details>` : ""}
       ${!main.length && n === items.length ? '<p class="note">Na dziś wszystko. Przy horyzoncie 10 lat więcej nie trzeba.</p>' : ""}
@@ -1331,7 +1333,7 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
   function renderStart(c) {
     const el = $("#v-start");
     const done = STEPS.filter(s => stepDone(s.id)).length;
-    el.innerHTML = `<div style="display:grid;gap:18px">
+    el.innerHTML = `<div style="display:grid;gap:12px">
       ${NOWY.top()}
       ${todayCard(c)}
       ${NOWY.bottom()}
@@ -1352,9 +1354,9 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
         return `<details class="more card"><summary><span>Przegląd miesiąca ${done === STEPS.length ? '<span class="up">✓ zrobiony</span>' : `<span class="note">${done} z ${STEPS.length}</span>`}</span></summary><p class="note">Raz w miesiącu, ok. 20 minut.</p>${list}</details>`; })()}
     </div>`;
     NOWY.bind(el, () => renderStart(c));
-    el.querySelectorAll("#day-steps input").forEach(inp => inp.addEventListener("change", () => markDay(inp.id.slice(3), inp.checked)));
+    el.querySelectorAll(".day-steps input").forEach(inp => inp.addEventListener("change", () => markDay(inp.id.slice(3), inp.checked)));
     // opening the report from the daily card counts as reading it; expenses are ticked by the entry itself
-    el.querySelectorAll("#day-steps [data-day]").forEach(b => { if (!b.dataset.go.startsWith("add")) b.addEventListener("click", () => markDay(b.dataset.day)); });
+    el.querySelectorAll(".day-steps [data-day]").forEach(b => { if (!b.dataset.go.startsWith("add")) b.addEventListener("click", () => markDay(b.dataset.day)); });
     el.querySelectorAll("#month-steps input").forEach(inp => inp.addEventListener("change", async () => {
       const id = inp.id.slice(3), kroki = { ...(S.przeglad?.kroki || {}), [id]: inp.checked };
       S.przeglad = { miesiac: curMonth(), kroki };
@@ -1374,7 +1376,7 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
     const stale = p.e.filter(x => x.stale);
     const avg = avgMonthlyExpenses();
     const entries = [...m.e].sort((a, b) => (b.data || "").localeCompare(a.data || ""));
-    el.innerHTML = `<div style="display:grid;gap:18px">
+    el.innerHTML = `<div style="display:grid;gap:12px">
       <div class="monthnav"><button type="button" id="bm-prev" aria-label="Poprzedni miesiąc">‹</button><strong>${esc(monthName(bMonth))}</strong><button type="button" id="bm-next" aria-label="Następny miesiąc">›</button></div>
       <div class="hero"><span class="label">Zostało do rozdysponowania</span><div class="big ${cls(zostalo)}">${zl(zostalo)}</div>
         <div class="chips"><span class="chip">Przychody <b>${zl(m.przychod)}</b></span>${m.carry ? `<span class="chip">Z poprzedniego miesiąca <b>${zl(m.carry)}</b></span>` : ""}<span class="chip">Wydatki <b>${zl(m.wydatek)}</b></span><span class="chip">Odłożone <b>${zl(m.odlozone)}</b></span>${m.przychod ? `<span class="chip">Oszczędzasz <b>${pct(m.odlozone / m.przychod * 100, 0, false)}</b></span>` : ""}</div>
@@ -1401,7 +1403,7 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
             <div class="note">przychody ${zl(x.przychod)} · wydatki ${zl(x.wydatek)} · odłożone ${zl(x.odlozone)}</div>${bar(x.wydatek, top, x.przychod ? x.przychod / top * 100 : null, "red")}</div>`).join("")}</div>
           <p class="note">Pasek: wydatki. Kreska: przychody.</p></details>`; })()}
       <div class="card"><header><h2>Wpisy</h2><span class="note">${entries.length}</span></header>
-        ${entries.length ? `<div class="list">${entries.map(x => `<div class="item"><div class="t">${esc(x.kategoria)}${x.stale ? ' <span class="pill plain">co miesiąc</span>' : ""}</div><div class="a ${x.typ === "przychod" ? "up" : ""}">${x.typ === "przychod" ? "+" : x.typ === "odlozone" ? "→ " : "−"}${zl(+x.kwota, 2)}</div><div class="s">${esc((x.data || "").slice(8, 10) + "." + (x.data || "").slice(5, 7))} · ${esc(TYP[x.typ] || x.typ)}${x.opis ? " · " + esc(x.opis) : ""}</div><div>${S.canWrite ? `<button class="link" type="button" data-bdel="${esc(x._id)}">Usuń</button>` : ""}</div></div>`).join("")}</div>` : '<p class="note">Nic jeszcze nie wpisano.</p>'}
+        ${(() => { const row = x => `<div class="item"><div class="t">${esc(x.kategoria)}${x.stale ? ' <span class="pill plain">co miesiąc</span>' : ""}</div><div class="a ${x.typ === "przychod" ? "up" : ""}">${x.typ === "przychod" ? "+" : x.typ === "odlozone" ? "→ " : "−"}${zl(+x.kwota, 2)}</div><div class="s">${esc((x.data || "").slice(8, 10) + "." + (x.data || "").slice(5, 7))} · ${esc(TYP[x.typ] || x.typ)}${x.opis ? " · " + esc(x.opis) : ""}</div><div>${S.canWrite ? `<button class="link" type="button" data-bdel="${esc(x._id)}">Usuń</button>` : ""}</div></div>`; return entries.length ? `<div class="list">${entries.slice(0, 8).map(row).join("")}</div>${entries.length > 8 ? `<details class="more"><summary>Pokaż starsze wpisy <span class="note mono">${entries.length - 8}</span></summary><div class="list">${entries.slice(8).map(row).join("")}</div></details>` : ""}` : '<p class="note">Nic jeszcze nie wpisano.</p>'; })()}
       </div>
       ${S.canWrite ? `<details class="more card"><summary>Limity i kategorie</summary>
         <div class="fgrid">${cats("wydatek").map((k, i) => `<div class="field"><label for="lim-${i}">${esc(k)}</label><input id="lim-${i}" type="number" min="0" step="50" inputmode="numeric" value="${esc(lim[k] ?? "")}"></div>`).join("")}</div>
@@ -1518,7 +1520,7 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
     const skip = new Set(S.plan?.nie_dokupujemy || []);
     const etf = Object.entries(S.stan?.ceny || {}).sort((a, b) => (c.list.some(p => p.isin === b[0]) - c.list.some(p => p.isin === a[0])) || (b[1].tydz_pln_proc - a[1].tydz_pln_proc));
     const txs = [...S.tx].sort((a, b) => (b.data || "").localeCompare(a.data || ""));
-    el.innerHTML = `<div style="display:grid;gap:18px">
+    el.innerHTML = `<div style="display:grid;gap:12px">
       <div class="hero"><span class="label">ETF-y</span><div class="big">${zl(c.total)}</div>
         <div class="chips"><span class="chip">Wynik <b class="${cls(wynik)}">${szl(wynik)}</b></span>${CFG.spokojny ? "" : `<span class="chip">Tydzień <b class="${cls(c.total - c.prevTotal)}">${szl(c.total - c.prevTotal)}</b></span>`}<span class="chip">Rocznie <b>${c.xirr == null ? "od " + firstYearly() : pct(c.xirr)}</b></span><span class="chip">vs sam MSCI World <b class="${cls(vs)}">${vs == null ? "–" : szl(vs)}</b>${tip("benchmark")}</span></div>
       </div>
@@ -1626,7 +1628,7 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
     const goals = goalsRaw.filter(g => g.nazwa).map(g => { const zB = S.budzet.filter(x => x.typ === "odlozone" && x.kategoria === goalCat(g)).reduce((s, x) => s + (+x.kwota || 0), 0), zS = srcVal[g.zrodlo] || 0; return { ...g, kwota: +g.kwota || 0, zBudzetu: zB, zZrodla: zS, razem: (+g.zebrane || 0) + zB + zS }; });
     // monthly amount that reaches the goal by the deadline, with the money already there growing at the source's assumed rate
     const need = (g, mies) => { const r = (SRC[g.zrodlo] || SRC[""])[1] / 12, left = g.kwota - g.razem * Math.pow(1 + r, mies); return left <= 0 ? 0 : r ? left * r / (Math.pow(1 + r, mies) - 1) : left / mies; };
-    el.innerHTML = `<div style="display:grid;gap:18px">
+    el.innerHTML = `<div style="display:grid;gap:12px">
       <div class="card"><header><h2>Cele oszczędnościowe</h2><span class="note">${goals.length ? goals.length + " " + (goals.length === 1 ? "cel" : goals.length < 5 ? "cele" : "celów") : "wakacje, auto, wkład…"}</span></header>
         ${goals.length ? `<div class="roles">${goals.map(g => { const left = Math.max(0, g.kwota - g.razem), mies = g.termin ? Math.max(1, Math.round((new Date(g.termin + "-01T12:00:00") - new Date()) / 2629800000)) : 0;
           return `<div class="role"><div class="row"><span><strong>${esc(g.nazwa)}</strong>${g.termin ? ` <span class="note">termin: ${esc(monthName(g.termin))}</span>` : ""}</span><span class="mono">${zl(g.razem)} / ${zl(g.kwota)}</span></div>${bar(g.razem, g.kwota || 1, null, g.razem >= g.kwota ? "" : "red")}
@@ -1854,7 +1856,7 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
     if (!LIB.length) { el.innerHTML = `<div class="card"><header><h2>Biblioteka</h2></header><p class="note">Biblioteka wiedzy jest w aplikacji NKU.</p></div>`; return; }
     const read = S.wiedza?.przeczytane || {}, n = LIB.filter(l => read[l.id]).length, nl = nextLesson();
     const q = libQueue("dalej"), qmin = Math.max(1, Math.round(q.reduce((a, x) => a + x.sec, 0) / 60));
-    el.innerHTML = `<div style="display:grid;gap:18px">
+    el.innerHTML = `<div style="display:grid;gap:12px">
       <div class="card"><header><h2>Biblioteka</h2><span class="note">${n} z ${LIB.length} przeczytanych</span></header>
         <div class="progress"><div style="width:${n / LIB.length * 100}%"></div></div>
         <p class="note">Krótkie lekcje i książki w pigułce, do czytania i do słuchania, np. w aucie. Prostym językiem, bez reklam i bez rekomendacji.</p>
@@ -1862,8 +1864,8 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
       ${SCIEZKI.map(([k, nazwa, opis]) => {
         const ls = LIB.filter(l => l.sciezka === k); if (!ls.length) return "";
         const d = ls.filter(l => read[l.id]).length;
-        return `<div class="card"><header><h2>${esc(nazwa)}</h2><span class="note">${d} z ${ls.length}</span></header><p class="note" style="margin:0">${esc(opis)}</p>
-          <div class="list">${ls.map(l => `<button type="button" class="lesson-row" data-lesson="${esc(l.id)}"><span class="ic ${read[l.id] ? "ok" : "info"}" aria-hidden="true">${read[l.id] ? "✓" : "·"}</span><span class="t">${esc(short(l.tytul))}</span><span class="s">${l.min} min · ${POZ_N[l.poziom] || ""}${LIB_AUDIO[l.id] ? " · do słuchania" : ""}</span></button>`).join("")}</div></div>`;
+        return `<details class="more card"><summary><span>${esc(nazwa)}</span><span class="note mono">${d} z ${ls.length}</span></summary><p class="note" style="margin:0 0 8px">${esc(opis)}</p>
+          <div class="list">${ls.map(l => `<button type="button" class="lesson-row" data-lesson="${esc(l.id)}"><span class="ic ${read[l.id] ? "ok" : "info"}" aria-hidden="true">${read[l.id] ? "✓" : "·"}</span><span class="t">${esc(short(l.tytul))}</span><span class="s">${l.min} min · ${POZ_N[l.poziom] || ""}${LIB_AUDIO[l.id] ? " · do słuchania" : ""}</span></button>`).join("")}</div></details>`;
       }).join("")}
       <div class="card"><header><h2>Twoje materiały</h2></header><p style="margin:0">Masz książkę, artykuł albo notatki, z których chcesz się uczyć? Wyślij Claude w czacie tytuł i swoje notatki albo zdjęcia kilku stron. Claude przygotuje streszczenie najważniejszych myśli własnymi słowami i doda je tutaj, także do słuchania.</p><p class="note">Bez kopiowania treści książek: tylko streszczenia i wnioski. Biblioteka jest wspólna dla wszystkich użytkowników NKU.</p></div>
     </div>`;
@@ -1980,14 +1982,14 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
     const chrono = [...S.raporty].sort((a, b) => a.data.localeCompare(b.data));
     const tezy = Object.entries(S.plan?.tezy || {});
     const lastA = S.analizy[0];
-    el.innerHTML = `<div style="display:grid;gap:18px">
+    el.innerHTML = `<div style="display:grid;gap:12px">
       <div class="card"><header><h2>Analiza portfela</h2><span class="note">${lastA ? "ostatnia " + esc(lastA.data) : "jeszcze nie było"}</span></header>
         <p class="note">Claude czyta plan, pozycje, budżet z 3 miesięcy, cele, tezy i ostatni raport. Ocenia kierunek i pokazuje, co warto sprawdzić. Nie mówi, co kupić. Zużywa Twój limit Claude.</p>
         <div class="actions">${sample ? `<button class="btn" type="button" id="ai-go" ${aiBusy ? "disabled" : ""}>Poproś o analizę</button>${aiBusy ? '<button class="btn ghost" type="button" id="ai-stop">Zatrzymaj</button>' : ""}` : (window.PortfelBackend ? '<button class="btn" type="button" id="ai-copy">Skopiuj dane do analizy</button><span class="note">Wklej je w aplikacji Claude i wyślij.</span>' : '<span class="note">Analiza działa po otwarciu strony w Claude.</span>')}<span class="note" id="ai-msg" role="status">${esc(aiErr)}</span></div>
-        <div class="md" id="ai-out">${aiText ? md(aiText) : lastA ? md(lastA.tresc) : ""}</div></div>
+        <div class="md" id="ai-out">${aiText ? md(aiText) : lastA ? `<details class="more"><summary>Pokaż ostatnią analizę</summary>${md(lastA.tresc)}</details>` : ""}</div></div>
       ${monthCard(sumMonth)}
       <div class="card"><header><h2>Raporty dzienne</h2><span class="note">pn–pt rano, automatycznie</span></header>
-        ${S.dzienne.length ? S.dzienne.slice(0, 10).map((r, i) => `<details class="more" ${i === 0 ? "open" : ""}><summary>${esc(r.tytul || "Raport dzienny")} <span class="note mono">${esc(r.data)}</span></summary><div class="actions" style="margin:4px 0 8px">${listenBtn("dzienne", r)}</div><div class="md">${md(r.tresc)}</div></details>`).join("") : '<p class="note">Pierwszy raport dzienny pojawi się w najbliższy dzień roboczy rano.</p>'}</div>
+        ${S.dzienne.length ? S.dzienne.slice(0, 5).map((r, i) => `<details class="more"><summary>${esc(r.tytul || "Raport dzienny")} <span class="note mono">${esc(r.data)}</span></summary><div class="actions" style="margin:4px 0 8px">${listenBtn("dzienne", r)}</div><div class="md">${md(r.tresc)}</div></details>`).join("") : '<p class="note">Pierwszy raport dzienny pojawi się w najbliższy dzień roboczy rano.</p>'}</div>
       <div class="card"><header><h2>Raporty tygodniowe</h2><span class="note">soboty, automatycznie</span></header>
         ${S.raporty.length ? S.raporty.map((r, i) => `${i === 0 && r.podsumowanie ? `<div class="md">${md(r.podsumowanie)}</div><div class="actions" style="margin:6px 0 4px">${listenBtn("raporty", r)}</div>` : ""}<details class="more"><summary>${esc(r.tytul || "Raport")} <span class="note mono">${esc(r.data)}</span></summary><div class="actions" style="margin:4px 0 8px">${listenBtn("raporty", r)}</div><div class="md">${md(r.tresc)}</div></details>`).join("") : '<div class="empty"><strong>Nie ma jeszcze raportów.</strong><span>W czacie napisz „raport tygodnia”. Zapisze się tutaj.</span></div>'}</div>
       <div class="card"><header><h2>Tezy</h2><span class="note">zmieniają się przez fakty, nie przez kurs</span></header>
