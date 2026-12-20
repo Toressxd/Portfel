@@ -161,6 +161,7 @@
       addEventListener("online", () => loadAll().catch(() => {}));
       return { doc, collection };
     },
+    async rpc(name, args) { const { data, error } = await sb.rpc(name, args); if (error) throw error; return data; },
     async signOut() { await sb.auth.signOut(); location.reload(); },
     userEmail: async () => (await sb.auth.getUser()).data.user?.email || ""
   };
