@@ -115,6 +115,12 @@ button.go { background: none; border: 0; color: var(--red); font: 600 0.86rem va
 /* monthly routine */
 .progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
 .progress > div { height: 100%; background: var(--red); border-radius: 3px; }
+.bk-plik { position: absolute; width: 1px; height: 1px; padding: 0; opacity: 0; overflow: hidden; }
+.bk-plik:focus-visible + .note { outline: 2px solid var(--red); }
+.bk-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+.bk-row input { width: 20px; height: 20px; margin: 0; accent-color: var(--red); }
+.bk-row label { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.bk-row select { grid-column: 2 / -1; padding: 6px 10px; }
 .pl-row { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--line); min-width: 0; overflow-wrap: anywhere; }
 .pl-top, .pl-copy { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
 .pl-act { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
@@ -516,8 +522,8 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=2026-12-20-1"></script>
-<script src="backend.js?v=2026-12-20-1"></script>
+<script src="config.js?v=2026-12-24-1"></script>
+<script src="backend.js?v=2026-12-24-1"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>
 (() => {
@@ -805,10 +811,16 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
     if (!(kwota > 0)) return { blad: "brak kwoty w złotych" };
     const m = t.match(/(?:^|[\s,.:;|(])(?:w|u|na rzecz|odbiorca|sklep|miejsce)(?:\s*:\s*|\s+)["„”']?([^"„”'|;,]{2,60}?)["„”']?(?=\s*(?:[,;|.]\s|[,;|.]?$|["„”']|\s(?:kart[ąay]|dnia|o godz|na kwot|w dniu|dost[ęe]pne|saldo|blik)\b))/i);
     const opis = (m ? m[1] : t.replace(a[0], " ").replace(/mbank|p[łl]atno[śs][ćc]|transakcj[ai]|zap[łl]acono|kart[ąay]|zbli[żz]eniow[aoy]|blik(?:iem)?/gi, " ")).replace(/[\s|:,.–-]+/g, " ").trim().slice(0, 60);
+    return { kwota, opis: opis || "Płatność", kategoria: kategoriaSklepu(opis) };
+  }
+  const BANK_KAT = [["Jedzenie", /[żz]ywno|jedzenie|restaura/i], ["Transport i auto", /paliw|auto|transport|przejazd|parking/i], ["Zdrowie", /zdrow|lekar|uroda/i], ["Ubrania", /odzie[żz]|obuwie/i], ["Subskrypcje", /multimedia|subskryp/i],
+    ["Rozrywka", /rozryw|sport|hobby|wyj[śs]cia|podr[óo][żz]/i], ["Prezenty", /prezent/i], ["Internet i telefon", /tv, internet|telefon/i], ["Media", /pr[ąa]d|gaz\b|ogrzewanie|woda/i], ["Mieszkanie", /czynsz|mieszkani/i]];
+  // what the user taught first, then known shops, then the bank's own category
+  function kategoriaSklepu(opis, bankowa = "") {
     const key = sklepKey(opis), uczone = S.budzetCfg?.sklepy || {}, kat = cats("wydatek");
     const znany = uczone[key] || Object.entries(uczone).filter(([k]) => k.length >= 4 && (" " + key + " ").includes(" " + k + " ")).sort((x, y) => y[0].length - x[0].length)[0]?.[1];
-    const zgad = SKLEPY.find(([k, re]) => re.test(opis) && kat.includes(k))?.[0];
-    return { kwota, opis: opis || "Płatność", kategoria: kat.includes(znany) ? znany : zgad || (kat.includes("Inne") ? "Inne" : kat[kat.length - 1]) };
+    const zgad = SKLEPY.find(([k, re]) => re.test(opis) && kat.includes(k))?.[0] || bankowa && BANK_KAT.find(([k, re]) => re.test(bankowa) && kat.includes(k))?.[0];
+    return kat.includes(znany) ? znany : zgad || (kat.includes("Inne") ? "Inne" : kat[kat.length - 1]);
   }
   let wpisuje = false; const plWybor = {}; // a category picked but not confirmed yet survives a refresh
   async function wpiszPlatnosci() {
@@ -851,6 +863,114 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
       // a corrected category is remembered for this shop
       if (key && kategoria !== x.kategoria) await db.doc("app/budzet").set({ ...(S.budzetCfg || {}), sklepy: { ...(S.budzetCfg?.sklepy || {}), [key]: kategoria } });
     } catch (err) { b.disabled = false; b.textContent = writeErr(err); }
+  });
+  /* ---------- bank history from a CSV file ----------
+     The file is read on this device only. Entries typed by hand are often rounded, dated later or cover several shops,
+     so the app shows what it could not find and the user decides; nothing is added without a click. */
+  function csvWiersze(txt) {
+    const naglowek = txt.split(/\r?\n/).find(l => /data/i.test(l) && /kwota/i.test(l)) || "";
+    const sep = [";", "\t", ","].sort((a, b) => naglowek.split(b).length - naglowek.split(a).length)[0];
+    const out = []; let row = [], c = "", q = false;
+    for (let i = 0; i < txt.length; i++) {
+      const z = txt[i];
+      if (q) { if (z === '"') { if (txt[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += z; }
+      else if (z === '"' && !c.trim()) { q = true; c = ""; }
+      else if (z === sep) { row.push(c.trim()); c = ""; }
+      else if (z === "\n") { row.push(c.trim()); out.push(row); row = []; c = ""; }
+      else if (z !== "\r") c += z;
+    }
+    if (c || row.length) { row.push(c.trim()); out.push(row); }
+    return out;
+  }
+  const isoData = t => { const a = String(t || "").match(/(\d{4})-(\d\d)-(\d\d)/); if (a) return a[0]; const b = String(t || "").match(/(\d\d)[.\-/](\d\d)[.\-/](\d{4})/); return b ? `${b[3]}-${b[2]}-${b[1]}` : ""; };
+  const opisBanku = t => String(t || "").replace(/data transakcji:?.*$/i, "").replace(/\d{8,}/g, " ")
+    .replace(/(zakup|p[łl]atno[śs][ćc]|zwrot)?\s*(przy u[żz]yciu|kart[ąay])\s*(karty)?.*$/i, " ").replace(/blik|zakup e-?commerce|p[łl]atno[śs][ćc] web - kod mobilny|przelew (zewn[ęe]trzny|wewn[ęe]trzny|ekspresowy|mtransfer|na telefon)?\s*(wychodz[ąa]cy)?/gi, " ")
+    .replace(/\s\/\s*\S.*$/, "").replace(/\/[A-ZĄĆĘŁŃÓŚŹŻ][^/]*$/, "").replace(/\s+/g, " ").replace(/^[\s,.;:-]+|[\s,.;:-]+$/g, "").slice(0, 60);
+  function czytajHistorie(txt) {
+    const w = csvWiersze(txt.replace(/^\ufeff/, "")), hi = w.findIndex(r => r.some(c => /data/i.test(c)) && r.some(c => /kwota/i.test(c)));
+    if (hi < 0) return null;
+    const h = w[hi], kol = (...res) => { for (const re of res) { const i = h.findIndex(c => re.test(c)); if (i >= 0) return i; } return -1; };
+    const iD = kol(/data (operacji|transakcji)/i, /data/i), iK = kol(/^#?\s*kwota(?!.*(rozlicz|orygin))/i, /kwota/i), iB = kol(/kategoria/i), iW = kol(/waluta/i);
+    const iO = h.map((c, i) => /opis|tytu|odbiorca|szczeg|kontrahent/i.test(c) ? i : -1).filter(i => i >= 0);
+    const ile = {}, out = [];
+    for (const r of w.slice(hi + 1)) {
+      const k = String(r[iK] || "").replace(/[\s\u00a0\u202f]/g, "").replace(/−/g, "-").match(/^([+-]?)(\d[\d.,]*)([A-Z]{3})?$/i), d = isoData(r[iD]);
+      if (!k || !d) continue;
+      const kwota = +(k[1] + k[2].replace(/[.,](?=\d{3}(\D|$))/g, "").replace(",", ".")); if (!kwota) continue;
+      const surowy = [...new Set(iO.map(i => r[i]).filter(Boolean))].join(" "), wal = (k[3] || r[iW] || "PLN").toUpperCase(), dt = isoData((surowy.match(/data transakcji:?\s*(\S+)/i) || [])[1]);
+      const klucz = [d, kwota, surowy].join("|"); ile[klucz] = (ile[klucz] || 0) + 1;
+      let n1 = 5381, n2 = 52711; for (const z of klucz + "|" + ile[klucz]) { n1 = (n1 * 33 ^ z.codePointAt(0)) >>> 0; n2 = (n2 * 31 + z.codePointAt(0)) >>> 0; }
+      out.push({ id: "csv-" + n1.toString(36) + n2.toString(36), data: dt && dt <= d ? dt : d, kwota, waluta: wal, opis: opisBanku(surowy) || "Operacja bankowa", kategoria: "",
+        bankowa: r[iB] || "", oszcz: /przelew w[łl]asny|xtb|x-?trade|obligacj|cel oszcz|lokat|mojego celu/i.test(surowy) });
+    }
+    return out;
+  }
+  const dniRoznicy = (a, b) => (new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 86400000;
+  function porownajHistorie(ops) {
+    const reczne = S.budzet.filter(b => b.typ !== "przychod" && !String(b._id).startsWith("csv-")), mam = new Set(S.budzet.map(b => b._id)), uzyte = new Set();
+    const wyd = ops.filter(o => o.kwota < 0 && o.waluta === "PLN").sort((a, b) => a.data.localeCompare(b.data));
+    const res = { wyd, wplywy: ops.filter(o => o.kwota > 0).length, obce: ops.filter(o => o.kwota < 0 && o.waluta !== "PLN").length, znane: 0, nowe: [] };
+    const wolne = [];
+    for (const o of wyd) { if (mam.has(o.id)) res.znane++; else wolne.push(o); }
+    // exact amounts first, then rounded ones, so a rounded match cannot steal an exact one
+    for (const prog of [0.005, 1]) for (const o of wolne) {
+      if (o.para) continue;
+      const kand = reczne.filter(b => !uzyte.has(b._id) && Math.abs(+b.kwota + o.kwota) < prog && dniRoznicy(o.data, b.data) >= -2 && dniRoznicy(o.data, b.data) <= 10).sort((a, b) => Math.abs(dniRoznicy(o.data, a.data)) - Math.abs(dniRoznicy(o.data, b.data)))[0];
+      if (kand) { uzyte.add(kand._id); o.para = kand; res.znane++; }
+    }
+    const ostWgr = S.budzetCfg?.bank_do || "", ostReczny = reczne.reduce((m, b) => b.data > m && b.data <= today() ? b.data : m, "");
+    for (const o of wolne.filter(o => !o.para)) {
+      const slowa = sklepKey(o.opis).split(" ").filter(x => x.length >= 4);
+      const w = reczne.find(b => !uzyte.has(b._id) && +b.kwota > -o.kwota && dniRoznicy(o.data, b.data) >= -2 && dniRoznicy(o.data, b.data) <= 10 && slowa.some(x => sklepKey(b.opis).includes(x)));
+      o.moze = w ? `może być w „${w.opis}” ${zl(+w.kwota)}` : o.oszcz ? "wygląda na oszczędności, nie wydatek" : "";
+      o.wez = !o.moze && (ostWgr ? o.data >= ostWgr : o.data > ostReczny);
+      o.kategoria = kategoriaSklepu(o.opis, o.bankowa); o.zgad = o.kategoria;
+      res.nowe.push(o);
+    }
+    res.nowe.sort((a, b) => b.data.localeCompare(a.data));
+    return res;
+  }
+  function openBank(res) {
+    sheet = { mode: "bank" };
+    const suma = l => l.reduce((s, o) => s - o.kwota, 0), dm = d => d.slice(8, 10) + "." + d.slice(5, 7);
+    const wiersz = (o, i) => `<div class="bk-row"><input type="checkbox" id="bk-${i}" data-bk="${i}" ${o.wez ? "checked" : ""}><label for="bk-${i}"><strong>${esc(o.opis)}</strong><span class="note">${esc(dm(o.data))}${o.moze ? ` · ${esc(o.moze)}` : ""}</span></label><strong class="mono">${zl(-o.kwota, 2)}</strong><select data-bkk="${i}" aria-label="Kategoria: ${esc(o.opis)}">${cats("wydatek").map(k => `<option${k === o.kategoria ? " selected" : ""}>${esc(k)}</option>`).join("")}</select></div>`;
+    const lista = f => res.nowe.map((o, i) => [o, i]).filter(([o]) => f(o)).map(([o, i]) => wiersz(o, i)).join("");
+    const nowe = res.nowe.filter(o => o.wez), stare = res.nowe.filter(o => !o.wez);
+    $("#sheet-root").innerHTML = `<div class="sheet-bg" id="sheet-bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="Historia z banku">
+      <header style="display:flex;justify-content:space-between;align-items:center"><h2>Historia z banku</h2><button class="btn ghost" type="button" id="bk-x">Zamknij</button></header>
+      <p>W pliku jest <strong>${res.wyd.length}</strong> wydatków na <strong>${zl(suma(res.wyd), 2)}</strong>. W NKU mam już <strong>${res.znane}</strong>, nie znalazłem <strong>${res.nowe.length}</strong> na ${zl(suma(res.nowe), 2)}.</p>
+      ${res.wplywy || res.obce ? `<p class="note">Pominięte: ${[res.wplywy && `wpływy (${res.wplywy})`, res.obce && `operacje w obcej walucie (${res.obce})`].filter(Boolean).join(", ")}.</p>` : ""}
+      ${nowe.length ? `<div><span class="label">Nowe wydatki</span>${lista(o => nowe.includes(o))}</div>` : ""}
+      ${stare.length ? `<details class="more" ${nowe.length ? "" : "open"}><summary>Do decyzji <span class="note mono">${stare.length}</span></summary><p class="note">Tych nie znalazłem, ale mogły zostać wpisane razem z innymi. Zaznacz tylko te, których naprawdę brakuje.</p>${lista(o => stare.includes(o))}</details>` : ""}
+      ${res.nowe.length ? `<div class="actions"><button class="btn" type="button" id="bk-add"></button><span class="note" id="bk-msg" role="status"></span></div>` : '<p class="note">Wszystko się zgadza, nie ma nic do dodania.</p>'}
+      <p class="note">Plik jest czytany tylko na tym urządzeniu. Nigdzie go nie wysyłam.</p></div></div>`;
+    const licz = () => { const w = res.nowe.filter(o => o.wez), b = $("#bk-add"); if (b) { b.textContent = w.length ? `Dodaj ${w.length} · ${zl(suma(w), 2)}` : "Zaznacz, co dodać"; b.disabled = !w.length; } };
+    licz();
+    $("#sheet-bg").addEventListener("click", e => { if (e.target.id === "sheet-bg") closeSheet(); });
+    $("#bk-x").onclick = closeSheet;
+    document.querySelectorAll("[data-bk]").forEach(x => x.onchange = () => { res.nowe[+x.dataset.bk].wez = x.checked; licz(); });
+    document.querySelectorAll("[data-bkk]").forEach(x => x.onchange = () => { res.nowe[+x.dataset.bkk].kategoria = x.value; });
+    $("#bk-add")?.addEventListener("click", async () => {
+      const w = res.nowe.filter(o => o.wez), b = $("#bk-add"); b.disabled = true; $("#bk-msg").textContent = "Zapisuję…";
+      try {
+        const sklepy = { ...(S.budzetCfg?.sklepy || {}) };
+        for (const o of w) {
+          await db.doc("budzet/" + o.id).set({ data: o.data, typ: "wydatek", kategoria: o.kategoria, kwota: Math.round(-o.kwota * 100) / 100, opis: o.opis, stale: false });
+          if (o.kategoria !== o.zgad && sklepKey(o.opis)) sklepy[sklepKey(o.opis)] = o.kategoria;
+        }
+        const doDnia = res.wyd.reduce((m, o) => o.data > m ? o.data : m, S.budzetCfg?.bank_do || "");
+        await db.doc("app/budzet").set({ ...(S.budzetCfg || {}), sklepy, bank_do: doDnia, bank_wgrano: today() });
+        closeSheet(); queue();
+      } catch (err) { b.disabled = false; $("#bk-msg").textContent = writeErr(err); }
+    });
+  }
+  document.addEventListener("change", async e => {
+    if (e.target.id !== "bank-plik" || !e.target.files?.[0]) return;
+    const buf = await e.target.files[0].arrayBuffer(), msg = $("#bank-msg"); e.target.value = "";
+    let txt; try { txt = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (x) { txt = new TextDecoder("windows-1250").decode(buf); }
+    const ops = czytajHistorie(txt);
+    if (!ops?.length) { if (msg) msg.textContent = ops ? "W pliku nie ma operacji." : "Nie rozpoznaję tego pliku. Wybierz w mBanku eksport listy operacji do CSV."; return; }
+    openBank(porownajHistorie(ops));
   });
   function avgMonthlyExpenses() {
     const months = [...new Set(S.budzet.filter(x => x.typ === "wydatek").map(x => monthOf(x.data)))].filter(m => m < curMonth()).sort().slice(-3);
@@ -1036,6 +1156,7 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
     else if (!c.list.length) out.push({ lvl: "todo", t: "Dodaj swoje pozycje", s: "Przez Mój plan → Obecny stan albo czerwony plus.", go: "portfel" });
     const prz = S.plan?.profil?.przeglad;
     if (prz && prz <= today()) out.push({ lvl: "todo", t: "Czas na przegląd planu", s: "Sprawdź cel, wagi i tezy. Zmieniaj tylko z ważnego powodu.", go: "plan" });
+    if (S.budzetCfg?.bank_wgrano && dniRoznicy(S.budzetCfg.bank_wgrano, today()) >= 7) out.push({ lvl: "todo", t: "Wgraj historię z banku", s: "Minął tydzień. Plik CSV z mBanku, ok. 2 minuty.", go: "budzet" });
     const spr = doSprawdzenia().length;
     if (spr) out.push({ lvl: "todo", t: `Płatności do sprawdzenia: ${spr}`, s: "Wpisały się same z telefonu. Rzuć okiem na kategorie.", go: "budzet" });
     if (!m.przychod) out.push({ lvl: "todo", t: "Wpisz wypłatę z tego miesiąca", s: "To 10 sekund przez czerwony plus.", go: "add:przychod" });
@@ -1479,6 +1600,7 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
             <div class="note">przychody ${zl(x.przychod)} · wydatki ${zl(x.wydatek)} · odłożone ${zl(x.odlozone)}</div>${bar(x.wydatek, top, x.przychod ? x.przychod / top * 100 : null, "red")}</div>`).join("")}</div>
           <p class="note">Pasek: wydatki. Kreska: przychody.</p></details>`; })()}
       <div class="card"><header><h2>Wpisy</h2><span class="note">${entries.length}</span></header>
+        ${S.canWrite ? `<div class="actions"><label class="btn ghost" for="bank-plik" style="cursor:pointer">Wgraj historię z banku</label><input class="bk-plik" type="file" id="bank-plik" accept=".csv,text/csv,text/plain"><span class="note" id="bank-msg" role="status">${S.budzetCfg?.bank_do ? `Ostatnio do ${esc(S.budzetCfg.bank_do.split("-").reverse().join("."))}` : "Plik CSV z mBanku"}</span></div>` : ""}
         ${(() => { const row = x => `<div class="item"><div class="t">${esc(x.kategoria)}${x.stale ? ' <span class="pill plain">co miesiąc</span>' : ""}</div><div class="a ${x.typ === "przychod" ? "up" : ""}">${x.typ === "przychod" ? "+" : x.typ === "odlozone" ? "→ " : "−"}${zl(+x.kwota, 2)}</div><div class="s">${esc((x.data || "").slice(8, 10) + "." + (x.data || "").slice(5, 7))} · ${esc(TYP[x.typ] || x.typ)}${x.opis ? " · " + esc(x.opis) : ""}</div><div>${S.canWrite ? `<button class="link" type="button" data-bdel="${esc(x._id)}">Usuń</button>` : ""}</div></div>`; return entries.length ? `<div class="list">${entries.slice(0, 8).map(row).join("")}</div>${entries.length > 8 ? `<details class="more"><summary>Pokaż starsze wpisy <span class="note mono">${entries.length - 8}</span></summary><div class="list">${entries.slice(8).map(row).join("")}</div></details>` : ""}` : '<p class="note">Nic jeszcze nie wpisano.</p>'; })()}
       </div>
       ${S.canWrite ? `<details class="more card"><summary>Limity i kategorie</summary>
@@ -2451,10 +2573,10 @@ ${JSON.stringify(data)}`;
     if (!window.PortfelBackend?.rpc) return "";
     const C = window.PORTFEL_CONFIG || {}, pole = (l, v, i) => `<div class="field"><label for="pl-f${i}">${l}</label><div class="pl-copy"><input id="pl-f${i}" readonly value="${esc(v)}"><button class="btn ghost" type="button" data-plcopy="pl-f${i}">Kopiuj</button></div></div>`;
     const ost = plStan?.ostatnio ? "Ostatnia płatność przyszła " + new Date(plStan.ostatnio).toLocaleString("pl-PL", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + "." : plStan ? "Klucz utworzony, czekam na pierwszą płatność." : "";
-    return `<div class="setrow"><span class="label">Płatności z telefonu (Android)</span><span class="note">Powiadomienie z banku samo wpisuje wydatek do Budżetu. ${esc(ost)}</span>
+    return `<details class="more setrow" ${plKlucz || plMsg ? "open" : ""}><summary>Płatności z telefonu (dla zaawansowanych)</summary><span class="note">Powiadomienie z banku samo wpisuje wydatek do Budżetu. ${esc(ost)}</span>
       <div class="actions"><button class="btn${plStan ? " ghost" : ""}" type="button" id="pl-new">${plStan ? "Nowy klucz" : "Utwórz klucz"}</button>${plStan ? '<button class="link" type="button" id="pl-off">Wyłącz</button>' : ""}<span class="note" id="pl-msg" role="status">${esc(plMsg)}</span></div>
       ${plKlucz ? `<p class="note">Wklej te wartości w MacroDroid. Klucz widać tylko teraz i pozwala jedynie dodawać płatności. Nikomu go nie wysyłaj.</p>
-        ${pole("Adres (URL)", (C.supabaseUrl || "") + "/rest/v1/rpc/dodaj_platnosc", 1)}${pole("Nagłówek apikey", C.supabaseAnonKey || "", 2)}${pole("Nagłówek x-nku-klucz", plKlucz, 3)}` : ""}</div>`;
+        ${pole("Adres (URL)", (C.supabaseUrl || "") + "/rest/v1/rpc/dodaj_platnosc", 1)}${pole("Nagłówek apikey", C.supabaseAnonKey || "", 2)}${pole("Nagłówek x-nku-klucz", plKlucz, 3)}` : ""}</details>`;
   }
   function wirePlatnosci(redraw) {
     if (!window.PortfelBackend?.rpc) return;
