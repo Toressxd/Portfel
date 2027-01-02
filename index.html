@@ -522,8 +522,8 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=2026-12-24-1"></script>
-<script src="backend.js?v=2026-12-24-1"></script>
+<script src="config.js?v=2027-01-02-1"></script>
+<script src="backend.js?v=2027-01-02-1"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>
 (() => {
@@ -1806,7 +1806,7 @@ html.noanim.kosmos body::after { animation: none; } html.noanim.kosmos::after, h
     </div>`;
   }
   // IKE/IKZE limits change every year (3x and 1.2x the forecast average wage); a new year starts from zero paid in
-  const LIMITY = { 2026: { ike: 28260, ikze: 11304 } };
+  const LIMITY = { 2026: { ike: 28260, ikze: 11304 }, 2027: { ike: 30099, ikze: 12039.6 } };
   function yearLimits() {
     const y = new Date().getFullYear(), l = S.cele?.limity || {};
     if (+l.rok === y) return { ...l, ike: +l.ike || LIMITY[y]?.ike || "", ikze: +l.ikze || LIMITY[y]?.ikze || "" };
